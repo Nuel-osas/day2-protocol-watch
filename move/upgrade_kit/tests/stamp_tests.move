@@ -17,6 +17,18 @@ fun stamp_reads_the_borrowed_clock() {
     scenario.end();
 }
 
+#[test]
+fun age_grows_with_the_clock() {
+    let builder = test_scenario::ctx_builder_from_sender(@0xA).set_clock_timestamp(AT_MS);
+    let mut scenario = test_scenario::begin_with_context(builder);
+    let s = stamp::new(b"release 1.2.0", scenario.ctx());
+    let later = scenario.ctx_builder().set_clock_timestamp(AT_MS + 60_000);
+    scenario.next_with_context(later);
+    assert!(s.age_ms() == 60_000);
+    s.destroy();
+    scenario.end();
+}
+
 #[test, expected_failure(abort_code = stamp::EAlwaysAborts)]
 fun fail_always_aborts() {
     stamp::fail();

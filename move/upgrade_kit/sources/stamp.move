@@ -55,3 +55,7 @@ public fun destroy(stamp: Stamp) {
 public fun at_ms(self: &Stamp): u64 { self.at_ms }
 
 public fun note(self: &Stamp): &vector<u8> { &self.note }
+
+/// Added in version 2 of the package (a compatible upgrade). It needs the time, and still takes
+/// no Clock: callers did not change when it was added.
+public fun age_ms(self: &Stamp): u64 { clock::borrow().timestamp_ms() - self.at_ms }
