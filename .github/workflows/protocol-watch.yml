@@ -1,0 +1,51 @@
+# Reads the protocol config of mainnet, testnet and devnet every day. When a network changed since
+# snapshots/protocol.json, it commits the new snapshot on a branch and opens a pull request whose
+# body is the report: what switched on, what changed, and what it means.
+# The branch name carries a hash of the new snapshot, so the same change never opens two pull
+# requests and nothing is ever force-pushed.
+name: Protocol Watch
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm watch
+      - name: Open a pull request if a network changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- snapshots; then
+            echo "No network changed."
+            exit 0
+          fi
+          branch="watch/protocol-$(sha256sum snapshots/protocol.json | cut -c1-10)"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "A pull request for this exact change already exists on $branch."
+            exit 0
+          fi
+          title="$(cat scripts/.out/title.txt)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add snapshots/protocol.json
+          git commit -m "$title" -m "Read from Sui GraphQL by the Protocol Watch workflow. The report is in the pull request."
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "$title" --body-file scripts/.out/report.md
