@@ -172,7 +172,7 @@ d.statement({
 		title: 'Price it before you send it',
 		subtitle: 'Charge from the live rates, storage from your bytecode size, a margin for computation. Then check your script\'s budget.',
 		note: {
-			explain: 'Three numbers make a safe budget. The charge, exact, from modules and dependencies. Storage, roughly (module bytes plus about 600) times 100 times the storage price of 76 MIST; for our package that was within 2 percent. And a small allowance for computation, which was 0.001 SUI for us. The calculator adds them and rounds up. Then type in the budget your deploy script uses: below the charge it tells you that you will lose it. Count dependencies the way the Publish command does: a dry run lists them.',
+			explain: 'Three numbers make a safe budget. The charge, exact, from modules and dependencies. Storage, roughly (module bytes plus about 600) times 7,600 MIST, which is 100 storage units per byte at the storage price of 76; for our package object that came to 0.016074 SUI against 0.015732 measured, about 2 percent high. Objects your init creates are extra: our registry and UpgradeCap added 0.0029 SUI, so the calculator adds 0.005 for them. And a small allowance for computation, 0.01, where we measured 0.001. The calculator adds them and rounds up: 1.08 SUI suggested, 1.0597 SUI actually spent. Then type in the budget your deploy script uses: below the charge it tells you that you will lose it. Count dependencies the way the Publish command does: a dry run lists them.',
 			show: `${LIVE}#publish: 2 modules, 2 deps, 1,515 bytes, budget 0.5. Then raise the budget to 1.2.`,
 			ask: 'Where do you find your module bytes?',
 			answer: 'After sui move build: the .mv files under build/<package>/bytecode_modules. Add up their sizes.',
