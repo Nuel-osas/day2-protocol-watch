@@ -1,0 +1,74 @@
+{
+	"date": "2026-12-04",
+	"network": "testnet",
+	"sender": "0x9a5b0ad3a18964ab7c0dbf9ab4cdecfd6b3899423b47313ae6e78f4b801022a3",
+	"toolchain": "sui 1.85.1",
+	"package": {
+		"originalId": "0x782a8563947d3358d1701f9b9f3dfc2ed513d4c06ec755df43c5f27d8c1f484f",
+		"v2": "0x2ee090ff4b2bf69e166b9724252df163cd39d85bbff3fb09dc3a3d0a5b1cc491",
+		"upgradeCap": "0xd226d76811a75d4d66f2b45f8f9cf6b56c5e1e6f993a06edcf1ddceb4f051799",
+		"registry": "0xe104676e3b248992791ba2b960d129f36e1de6539471ab9f718560500016cebc",
+		"modules": ["names", "stamp"],
+		"moduleBytes": 1515
+	},
+	"runs": [
+		{
+			"label": "Publish upgrade_kit with a 1.2 SUI budget",
+			"digest": "EHfTHBHp3jSLUDdnTRAsTmKNZF75oiFDsuqYFt7WxjFj",
+			"status": "SUCCESS",
+			"gasBudget": "1200000000",
+			"computationCost": "1041000000",
+			"storageCost": "18658000",
+			"storageRebate": "0",
+			"charge": "1040000000",
+			"command": "sui client publish --gas-budget 1200000000"
+		},
+		{
+			"label": "The same package, budget 0.5 SUI: signs, runs out of gas, loses the budget",
+			"digest": "EQjURyCBpZXjTQ8hfxqayNwbwgyZ73dQPCjfkiY4XrhJ",
+			"status": "FAILURE",
+			"error": "Insufficient Gas.",
+			"gasBudget": "500000000",
+			"computationCost": "500000000",
+			"storageCost": "0",
+			"storageRebate": "0",
+			"charge": "1040000000",
+			"command": "sui client publish --gas-budget 500000000"
+		},
+		{
+			"label": "stamp::fail aborts in command 1, the Publish in command 2 never runs, the charge is paid",
+			"digest": "ERF7B94a5fw6Nq49BbvpGjH9vU9pCxYoLijoZB6oDYSZ",
+			"status": "FAILURE",
+			"error": "EAlwaysAborts in stamp::fail",
+			"gasBudget": "1200000000",
+			"computationCost": "1041000000",
+			"storageCost": "0",
+			"storageRebate": "0",
+			"charge": "1040000000",
+			"command": "sui client ptb --move-call <pkg>::stamp::fail --publish <path> --assign cap --transfer-objects \"[cap]\" @<me> --gas-budget 1200000000"
+		},
+		{
+			"label": "Upgrade to v2 (adds stamp::age_ms): the same charge",
+			"digest": "HAYUGs7dCio9VUi9d9KwWXWpb9DsVAbimNyF2mF5DoRa",
+			"status": "SUCCESS",
+			"gasBudget": "1200000000",
+			"computationCost": "1041000000",
+			"storageCost": "17594000",
+			"storageRebate": "1633837",
+			"charge": "1040000000",
+			"command": "sui client upgrade --gas-budget 1200000000"
+		},
+		{
+			"label": "v2 on chain: stamp::new reads clock::borrow, names::claim, release, claim again at the same address",
+			"digest": "99H6MMvZ1KcXTTdoHaghzdSRdi6ZLiGivwpZravjJje8",
+			"status": "SUCCESS",
+			"gasBudget": "50000000",
+			"computationCost": "1000000",
+			"storageCost": "6467600",
+			"storageRebate": "1291871",
+			"charge": "0",
+			"command": "sui client ptb --move-call <v2>::stamp::new ... --move-call <v2>::names::claim ... --move-call <v2>::names::release ... --move-call <v2>::names::claim ..."
+		}
+	],
+	"spent": "3.664 SUI of testnet SUI across the five transactions"
+}
