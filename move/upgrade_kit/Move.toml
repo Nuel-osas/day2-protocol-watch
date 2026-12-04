@@ -1,0 +1,14 @@
+[package]
+name = "upgrade_kit"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+
+# Project-wide diagnostic levels, new in Sui CLI 1.85 (MystenLabs/sui#28181).
+# Source attributes still win over these.
+[warnings]
+unused_variable = "deny"
+
+[lints]
+public_entry = "deny"
