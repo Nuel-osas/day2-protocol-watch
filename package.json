@@ -1,0 +1,35 @@
+{
+  "name": "day2-protocol-watch",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "test": "tsx --test src/lib/*.test.ts",
+    "watch": "tsx scripts/watch.ts",
+    "verify": "tsx scripts/verify.ts",
+    "e2e": "tsx scripts/e2e.ts",
+    "slides": "node teaching/generate-slides.cjs",
+    "slides:pdf": "tsx teaching/render.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "@types/react": "18",
+    "@types/react-dom": "18",
+    "@vitejs/plugin-react": "^4.7.0",
+    "pptxgenjs": "4.0.1",
+    "puppeteer-core": "^25.13.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "6"
+  }
+}
