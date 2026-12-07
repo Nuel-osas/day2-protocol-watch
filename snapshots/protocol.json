@@ -162,6 +162,7 @@
 				"record_consensus_determined_version_assignments_in_prologue_v2": true,
 				"record_net_unsettled_object_withdraws": true,
 				"record_time_estimate_processed": true,
+				"reject_mldsa65_in_legacy_multisig": false,
 				"reject_mutable_random_on_entry_functions": true,
 				"relax_valid_during_for_owned_inputs": true,
 				"relocate_event_module": true,
@@ -746,6 +747,7 @@
 				"record_consensus_determined_version_assignments_in_prologue_v2": true,
 				"record_net_unsettled_object_withdraws": true,
 				"record_time_estimate_processed": true,
+				"reject_mldsa65_in_legacy_multisig": false,
 				"reject_mutable_random_on_entry_functions": true,
 				"relax_valid_during_for_owned_inputs": true,
 				"relocate_event_module": true,
@@ -1169,7 +1171,7 @@
 			}
 		},
 		"devnet": {
-			"version": 145,
+			"version": 146,
 			"flags": {
 				"abstract_size_in_object_runtime": true,
 				"accept_passkey_in_multisig": true,
@@ -1411,7 +1413,7 @@
 				"buffer_stake_for_protocol_upgrade_bps": "5000",
 				"check_zklogin_id_cost_base": "200",
 				"check_zklogin_issuer_cost_base": "200",
-				"checkpoint_queue_max_undrained_ms": null,
+				"checkpoint_queue_max_undrained_ms": "1000",
 				"checkpoint_summary_version_specific_data": "1",
 				"clock_borrow_cost_base": "52",
 				"config_read_setting_impl_cost_base": "100",
@@ -1576,7 +1578,8 @@
 				"max_event_emit_size": "256000",
 				"max_event_emit_size_total": "65536000",
 				"max_fields_in_struct": "32",
-				"max_freeze_list_address_reads": "10000",
+				"max_freeze_list_address_reads": "5000",
+				"max_freeze_list_type_reads": "1000",
 				"max_function_definitions": "1000",
 				"max_function_parameters": "128",
 				"max_gas_computation_bucket": "5000000",
