@@ -97,7 +97,7 @@ d.cover({
 	], { y: 2.6, h: 1.62, bodySize: 14 });
 	d.bar(s, LANDED
 		? '9 Dec, 00:05, epoch 1336: mainnet moved to 145. Post-quantum accounts are live on mainnet.'
-		: '9 Dec, 00:05: mainnet stayed on 144. 145 switches on at the first epoch change after 5/6 of stake runs it.', 6.42);
+		: 'Mainnet was on 144 when this deck was built. 145 switches on at the first epoch change after 5/6 of stake runs it.', 6.42);
 }
 
 // 03 The headline and the code
