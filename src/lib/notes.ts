@@ -17,12 +17,12 @@ export const NOTES: Record<string, Note> = {
 	max_modules_in_publish: { label: 'Modules per package', meaning: 'The most modules one Publish command can carry.' },
 	mldsa65_auth: {
 		label: 'Post-quantum accounts (ML-DSA-65)',
-		meaning: 'ML-DSA-65 (FIPS 204) account signatures, standalone and as multisig members. Testnet since protocol 143; mainnet is targeted for early 2027.',
+		meaning: 'ML-DSA-65 (FIPS 204) account signatures, standalone and as multisig members. On testnet since protocol 143. Protocol 145 (mainnet-v1.85.3, 7 Dec 2026) switches it on for mainnet when validators adopt it.',
 		pr: 28530,
 	},
 	enable_timestamp_transaction_expiration: {
 		label: 'Transactions that expire',
-		meaning: 'A transaction can carry min_timestamp and max_timestamp in whole Unix seconds. Before the window validators reject it with a retriable error; after it, it aborts with TransactionExpired. Devnet only.',
+		meaning: 'A transaction can carry min_timestamp and max_timestamp in whole Unix seconds. Before the window validators reject it with a retriable error; after it, it aborts with TransactionExpired.',
 		pr: 28542,
 	},
 	defer_owned_object_double_spend: {
@@ -56,15 +56,31 @@ export const NOTES: Record<string, Note> = {
 	layout_node_cost_large_layout_threshold: { label: 'Type layout charge threshold', meaning: 'Layouts above this many nodes cost more.', pr: 28678 },
 	create_freeze_list: {
 		label: 'Freeze list',
-		meaning: 'Creates the coin regulation freeze list at an epoch change. With it, a regulated issuer can freeze an address and seize from its address balance (the new FROZEN_ADDRESS withdrawal source). Devnet only.',
+		meaning: 'Creates the coin regulation freeze list at an epoch change. With it, a regulated issuer can freeze an address and seize from its address balance (the new FROZEN_ADDRESS withdrawal source). Protocol 146 creates it as the system object 0xcf.',
 		pr: 28698,
 	},
-	enable_coin_regulation: { label: 'Coin regulation', meaning: 'Freezing addresses and seizing funds from frozen address balances under a seize authorization. Devnet only.', pr: 28698 },
+	enable_coin_regulation: { label: 'Coin regulation', meaning: 'Freezing addresses and seizing funds from frozen address balances under a seize authorization. From protocol 146, validators refuse at signing a transaction that touches a paused coin or a frozen address.', pr: 28759 },
 	max_freeze_list_address_reads: { label: 'Freeze list reads', meaning: 'How many freeze-list addresses a transaction may check.', pr: 28698 },
-	enable_ristretto255_group_ops: { label: 'Ristretto255 group operations', meaning: 'Elliptic-curve operations on Ristretto255 in Move, the base for confidential amounts. Testnet and devnet.' },
-	enable_verify_bulletproofs_ristretto255: { label: 'Bulletproofs', meaning: 'Verify Bulletproofs range proofs over Ristretto255 in Move: prove an amount is in range without revealing it. Testnet and devnet.' },
-	enable_vdf: { label: 'Verifiable delay functions', meaning: 'Native VDF verification in Move. Devnet only.' },
-	reject_mldsa65_in_legacy_multisig: { label: 'ML-DSA-65 in legacy multisig', meaning: 'Rejects ML-DSA-65 members in the legacy multisig format. Devnet only.' },
+	enable_ristretto255_group_ops: { label: 'Ristretto255 group operations', meaning: 'Elliptic-curve operations on Ristretto255 in Move, the base for confidential amounts.' },
+	enable_verify_bulletproofs_ristretto255: { label: 'Bulletproofs', meaning: 'Verify Bulletproofs range proofs over Ristretto255 in Move: prove an amount is in range without revealing it.' },
+	enable_vdf: { label: 'Verifiable delay functions', meaning: 'Native VDF verification in Move.' },
+	reject_mldsa65_in_legacy_multisig: {
+		label: 'ML-DSA-65 in legacy multisig',
+		meaning: 'From protocol 145, a new transaction signed by a legacy-format multisig with an ML-DSA-65 member is rejected as Unsupported. The current format works, at the same address.',
+		pr: 28829,
+	},
+	max_freeze_list_type_reads: { label: 'Freeze list coin reads', meaning: 'How many coin types a transaction may check against the freeze list.' },
+	secp256r1_strict_public_keys: {
+		label: 'Strict secp256r1 keys',
+		meaning: 'secp256r1 keys in the SEC1 compact encoding (prefix 0x05) are refused in transaction signatures and by ecdsa_r1::secp256r1_verify. An address made from such a key can no longer sign.',
+		pr: 28652,
+	},
+	checkpoint_queue_max_undrained_ms: {
+		label: 'Early checkpoints',
+		meaning: 'A validator closes a checkpoint early when its queue has not emptied for this long. With commits 500 ms or more apart, 33-50% more checkpoints, some holding only randomness transactions.',
+		pr: 28697,
+	},
+	validator_pq_pubkeys: { label: 'Validator post-quantum keys', meaning: 'Post-quantum public keys for validators. No release note describes it yet.' },
 	address_aliases: { label: 'Address aliases', meaning: 'An account can approve other keys to sign as it, and retire its own key, without changing its address.' },
 };
 
