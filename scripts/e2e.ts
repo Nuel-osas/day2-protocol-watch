@@ -110,6 +110,7 @@ await page.screenshot({ path: SHOTS + 'phone.png', fullPage: false });
 
 await browser.close();
 results.failed = failed;
+mkdirSync(new URL('./.out/', import.meta.url), { recursive: true });
 writeFileSync(new URL('./.out/e2e.json', import.meta.url), JSON.stringify(results, null, 2));
 console.log(failed ? `\n${failed} FAILED` : '\nPASS: all checks');
 process.exit(failed ? 1 : 0);
