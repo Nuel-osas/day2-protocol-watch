@@ -150,7 +150,7 @@ https://www.sui.io/blog/sui-sets-record-for-highest-verified-throughput-settled-
 ## 06. Putting your app on Sui costs 1 SUI
 
 EXPLAIN
-A package is the code of your app on Sui. Publishing it used to cost almost nothing, so the network filled with throwaway packages that every node has to keep forever. Now each publish or upgrade pays at least 1 SUI, plus 0.01 SUI for each module, a file of code, and 0.01 SUI for each package yours depends on. A small package pays about 1.03 SUI. Testnet started charging on 26 November, mainnet on 4 December. Two traps. If your gas budget is lower than the charge, the transaction is still signed and sent, runs out of gas, publishes nothing, and keeps your whole budget: we lost 0.5 SUI that way on testnet. And the charge is taken before anything runs, so even a transaction that fails before the publish step pays it. Many old tutorials set a budget of 0.1 or 0.5 SUI: those now lose money.
+A package is the code of your app on Sui. Why the charge: before a new package can run, validators have to check it and link it to every package it uses, and that work happened before any gas was taken, so a publish that then failed got that work for free. The charge is taken up front to pay for it, which is why it grows with each module and each dependency. That is the only reason Sui has written down, in its own code changes (pull requests 28209 and 28248); no blog post or doc explains it, and nothing says why the fixed part is exactly 1 SUI. A side effect, our reading rather than Mysten's words: throwaway and spam publishes now cost real money. Now each publish or upgrade pays at least 1 SUI, plus 0.01 SUI for each module, a file of code, and 0.01 SUI for each package yours depends on. A small package pays about 1.03 SUI. Testnet started charging on 26 November, mainnet on 4 December. Two traps. If your gas budget is lower than the charge, the transaction is still signed and sent, runs out of gas, publishes nothing, and keeps your whole budget: we lost 0.5 SUI that way on testnet. And the charge is taken before anything runs, so even a transaction that fails before the publish step pays it. Many old tutorials set a budget of 0.1 or 0.5 SUI: those now lose money.
 
 SHOW / DO
 https://day2-protocol-watch.vercel.app#publish: the calculator. Then the two testnet runs in the checker: the 0.5 SUI budget lost, and the charge paid with nothing published.
@@ -165,7 +165,7 @@ TRANSITION
 What got cheaper.
 
 REFERENCES
-https://github.com/MystenLabs/sui/pull/28637 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.2 ; https://suiscan.xyz/testnet/tx/EQjURyCBpZXjTQ8hfxqayNwbwgyZ73dQPCjfkiY4XrhJ ; https://suiscan.xyz/testnet/tx/ERF7B94a5fw6Nq49BbvpGjH9vU9pCxYoLijoZB6oDYSZ
+https://github.com/MystenLabs/sui/pull/28637 ; https://github.com/MystenLabs/sui/pull/28209 (why: pay for checking and linking before execution) ; https://github.com/MystenLabs/sui/pull/28248 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.2 ; https://suiscan.xyz/testnet/tx/EQjURyCBpZXjTQ8hfxqayNwbwgyZ73dQPCjfkiY4XrhJ ; https://suiscan.xyz/testnet/tx/ERF7B94a5fw6Nq49BbvpGjH9vU9pCxYoLijoZB6oDYSZ
 
 ## 07. Using Sui got cheaper
 
