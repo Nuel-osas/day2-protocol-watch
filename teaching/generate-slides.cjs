@@ -1,10 +1,13 @@
-// Day 2 deck: What Changed on Sui (15 slides) and speaker notes. Run: pnpm slides
-// Rhythm: what changed and why it matters, the publish charge (calculation, where it shows, the
-// budget trap, failed transactions still pay, pricing a release), new framework functions, new
-// errors and API changes, what each network runs now, transaction expiry (one slide), habits for
-// upgrade weeks, the Protocol Watch demo, hands on, take home.
-// Facts: Sui GraphQL read on 4 Dec 2026 (pnpm verify), the release notes of mainnet-v1.84.1 and
-// mainnet-v1.85.2, the pull requests linked on each slide, and our testnet runs (scripts/verified-run.json).
+// Day 2 deck: What Changed on Sui (21 slides) and speaker notes. Run: pnpm slides
+// Told as the week (3 to 9 Dec 2026): the headline said Q1 2027 while the release put post-quantum
+// signing on mainnet in protocol 145, then what is true (how a release becomes the rules, the last
+// month per network), what it costs (the publish charge: calculation, where it shows, the two traps,
+// pricing), what changes in your code (framework, errors and APIs, testnet's 146, what each network
+// runs, expiry), staying ahead (habits, Protocol Watch, hands on), two questions, the line, take home.
+// Facts: Sui GraphQL read on 4 and 9 Dec 2026 (pnpm verify), the release notes of mainnet-v1.84.1,
+// mainnet-v1.85.2, mainnet-v1.85.3, testnet-v1.86.0 and devnet-v1.86.0, sui-protocol-config at those
+// tags, the pull requests linked on each slide, the articles quoted on slide 3 (read 9 Dec), and our
+// testnet runs (scripts/verified-run.json).
 const path = require('node:path');
 const { createDeck, assets } = require('./deck-kit.cjs');
 
@@ -13,6 +16,20 @@ const REPO = 'https://github.com/Nuel-osas/day2-protocol-watch';
 const PR = (n) => `https://github.com/MystenLabs/sui/pull/${n}`;
 const REL_142 = 'https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.84.1';
 const REL_144 = 'https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.2';
+const REL_145 = 'https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.3';
+const REL_146 = 'https://github.com/MystenLabs/sui/releases/tag/testnet-v1.86.0';
+const REL_DEV146 = 'https://github.com/MystenLabs/sui/releases/tag/devnet-v1.86.0';
+const CRYPTOBRIEFING = 'https://cryptobriefing.com/sui-quantum-safe-post-quantum-signatures/';
+const TOKENPOST = 'https://www.tokenpost.com/news/technology/67933';
+const COININSIDER = 'https://www.coininsider.org/news/sui-testnet-post-quantum-account-signatures-mainnet/';
+const SUITLDR = 'https://suitldr.substack.com/p/the-weekly-sui-tldr-102';
+const PHEMEX = 'https://phemex.com/news/article/sui-postquantum-signatures-coded-for-mainnet-activation-in-protocol-version-145-105829';
+
+// Mainnet on class day. mainnet-v1.85.3 (protocol 145) shipped 7 Dec 23:21 UTC; mainnet changes epoch
+// at about 00:05 UTC. Set from Sui GraphQL after the 9 Dec epoch change, then rebuild the deck.
+const LANDED = true;
+// The newest pull request the watch workflow opened: merged live on slide 17.
+const WATCH_PR = LANDED ? 17 : 13;
 const OUT = process.env.SLIDES_OUT || path.join(__dirname, 'Day2_What_Changed_on_Sui.pptx');
 const NOTES = path.join(__dirname, 'day2-speaker-notes.md');
 
@@ -30,7 +47,7 @@ const d = createDeck({
 	subject: 'Day 2, SuiHub Lagos, December 2026',
 	footerLeft: 'WHAT CHANGED ON SUI · SUIHUB LAGOS',
 	footerRight: 'DAY 2 · PROTOCOL UPGRADES',
-	total: 15,
+	total: 21,
 	glow: path.join(assets, 'cover-glow.png'),
 });
 
@@ -42,63 +59,152 @@ d.cover({
 	glyph: '≠',
 	name: 'what changed',
 	subtitle: 'The latest Sui protocol upgrades and your code',
-	blurb: 'Mainnet moved from protocol 142 to 144 this week. What changed, what it costs, what it breaks, and a tool that tells you before your deploy does.',
+	blurb: LANDED
+		? 'In one week mainnet began charging 1 SUI per publish, post-quantum signing went live on mainnet, and freeze lists headed to testnet. Here is how to see it coming.'
+		: 'In one week mainnet began charging 1 SUI per publish, a release put post-quantum signing on mainnet, and freeze lists headed to testnet. Here is how to see it coming.',
 	link: LIVE,
 	label: '[ DAY 2 · SUIHUB LAGOS · DECEMBER 2026 ]',
 	note: {
-		explain: 'Today is an upgrade briefing. Sui changed a lot in the last month: publishing now costs money, the framework got new functions, validators return new errors, and two networks are previewing features mainnet does not have. We go through each change, what it means for code you have already written, and the habits that keep you ahead of the next one.',
-		show: `Open ${LIVE} on the projector. Point at the three cards: mainnet 144 since 4 December, testnet 144 since 26 November, devnet 145.`,
-		ask: 'Who has a deploy script with a hard-coded gas budget in it?',
-		answer: 'Most hands go up. Keep them in mind: by slide 6 some of those scripts are losing money.',
-		next: 'Why this matters.',
+		explain: 'Today is an upgrade briefing, told as the week we just had. On 3 December the headlines said post-quantum accounts reach Sui mainnet in the first quarter of 2027. The same evening the code to switch them on in protocol 145 was merged. On the 4th mainnet started charging at least 1 SUI for every publish. On the 7th a mainnet release carrying 145 went out, and on the 8th a testnet release carrying 146, with freeze lists and coin regulation. The tool we build today saw part of it before the release notes did. We go through each change, what it means for code you have already written, and the habit that keeps you ahead of the next one.',
+		show: `Open ${LIVE} on the projector. Point at the three cards: ${LANDED ? 'mainnet 145 since this morning' : 'mainnet 144'}, testnet 144, devnet 146.`,
+		ask: 'Who read this week that post-quantum Sui is coming in 2027?',
+		answer: 'Some hands. Keep them in mind: in ten minutes we read the release that shipped it.',
+		next: 'The week, day by day.',
 		refs: `${LIVE} ; ${REPO}`,
 	},
 });
 
-// 02 Why it matters
-d.statement({
-	eyebrow: 'WHAT CHANGED AND WHY IT MATTERS',
-	line1: 'Sui upgrades every few weeks. Most teams find out from a failed deploy.',
-	line2: 'On 4 December mainnet\nwent from 142 to 144.',
-	body: 'It skipped 143, so two upgrades landed at once. The biggest one for builders: every package publish and upgrade now pays at least 1 SUI. Testnet got the same version eight days earlier. Devnet is already on 145.',
-	note: {
-		explain: 'A protocol upgrade changes the rules every validator follows, at an epoch boundary, for everyone at once. You do not opt in. The features are written months ahead behind flags, and each protocol version switches some on. That is why reading the protocol config tells you exactly what a network does today. Mainnet went straight from 142 to 144 at epoch 1331, 00:05 UTC on 4 December, so it got the 143 changes (the publish charge, a new execution version) and the 144 changes (staggered submission) in one step.',
-		show: 'In Protocol Watch, section 02, mainnet: the step 142 to 144, and the note that 143 was skipped.',
-		ask: 'Where would you have read about this before today?',
-		answer: 'Release notes on GitHub, if you watch them. Most people do not. That is the gap today closes.',
-		next: 'The last month on each network.',
-		refs: `${REL_144} ; Sui GraphQL epochs(last: 50) on mainnet`,
-	},
-});
-
-// 03 The last month
+// 02 The week
 {
 	const s = d.slide({
-		eyebrow: 'READ FROM SUI GRAPHQL, 4 DEC 2026',
-		title: 'The last month on each network',
-		subtitle: 'When each network moved, read from its epochs. Testnet runs a version first, then mainnet, usually one or two weeks later.',
+		eyebrow: 'PART 1 · THE WEEK',
+		title: LANDED ? 'Seven days on Sui' : 'Six days on Sui',
+		subtitle: 'Every date read at the source: GitHub releases and merges, Sui GraphQL epochs, the articles themselves. Times in UTC.',
 		note: {
-			explain: 'Testnet went to 142 on 11 November and 144 on 26 November. Mainnet went to 141 on 7 November, 142 on 20 November and 144 today, the 4th. Both skipped 143. Devnet was restarted on 30 November directly at 145, so it has no history before that. The pattern to remember: anything on testnet today is usually on mainnet in one to two weeks, which is your window to test.',
-			show: 'Protocol Watch, section 01: the three cards, then section 02 with the testnet tab.',
-			ask: 'Testnet got 144 on 26 November. What should a team have done that week?',
-			answer: 'Publish their package on testnet with their real deploy script, and find the budget problem there instead of on mainnet today.',
-			next: 'The change you will feel first: the publish charge.',
-			refs: `${LIVE} (section 01 and 02) ; pnpm verify`,
+			explain: 'Read it left to right. 3 December, 11:14 New York time: Crypto Briefing reports Sui\'s roadmap, post-quantum accounts on mainnet targeted for the first quarter of 2027. That evening, 19:57 UTC, pull request 28830 is merged into Sui: "Enable ML-DSA-65 account signatures on mainnet in protocol version 145." 4 December, 00:05: mainnet jumps from 142 to 144 and every publish now pays at least 1 SUI. 7 December: devnet is wiped and restarted on 146 at 19:14. At 23:21 the mainnet-v1.85.3 release goes up: protocol 145, which does one thing, switch on ML-DSA-65 for mainnet. 8 December, 19:19: testnet-v1.86.0, protocol 146, with the freeze list, coin regulation and a new charge we will come back to.',
+			show: `Open the two release pages: ${REL_145} and ${REL_146}. Read the first line of each Protocol section.`,
+			ask: 'Which of these six did you hear about before today?',
+			answer: 'Usually the first, from the press. Almost nobody heard about the release that made it out of date.',
+			next: 'The headline and the code, side by side.',
+			refs: `${CRYPTOBRIEFING} ; ${PR(28830)} ; ${REL_144} ; ${REL_145} ; ${REL_146} ; ${REL_DEV146}`,
+		},
+	});
+	d.grid(s, [
+		{ title: '3 Dec · The headline', body: 'Sui\'s roadmap: post-quantum accounts on mainnet in Q1 2027. Crypto Briefing, 11:14 EST.' },
+		{ title: '3 Dec · The code', body: 'PR #28830 merged at 19:57: "Enable ML-DSA-65 account signatures on mainnet in protocol version 145."' },
+		{ title: '4 Dec · Mainnet 142 → 144', body: '00:05, epoch 1331. Every publish and upgrade now pays at least 1 SUI.' },
+		{ title: '7 Dec · Devnet 146', body: 'Wiped and restarted on 146 at 19:14. devnet-v1.86.0.' },
+		{ title: '7 Dec · mainnet-v1.85.3', body: '23:21. Protocol 145, one job: ML-DSA-65 signatures on mainnet.' },
+		{ title: '8 Dec · testnet-v1.86.0', body: '19:19. Protocol 146: freeze list, coin regulation, strict secp256r1 keys, a new 0.25 SUI charge.' },
+	], { y: 2.6, h: 1.62, bodySize: 14 });
+	d.bar(s, LANDED
+		? '9 Dec, 00:05, epoch 1336: mainnet moved to 145. Post-quantum accounts are live on mainnet.'
+		: 'Mainnet was on 144 when this deck was built. 145 switches on at the first epoch change after 5/6 of stake runs it.', 6.42);
+}
+
+// 03 The headline and the code
+{
+	const s = d.slide({
+		eyebrow: 'PART 1 · THE WEEK',
+		title: 'The headline said 2027. The release said 145.',
+		subtitle: LANDED ? 'Both were real. The target said Q1 2027; the release was live on mainnet 25 hours after it shipped.' : 'Both are real. A target is a plan; a release is software validators can run tonight.',
+		note: {
+			explain: 'Left: what people read. Crypto Briefing and TokenPost on 3 December, Coin Insider on the 7th, the Weekly Sui TLDR on the 8th: Q1 2027, the coming months, no activation date. Right: what the code says. Pull request 28830, merged on the 3rd, switches ML-DSA-65 on for mainnet in protocol 145. Pull request 28836, the same night, moved every other change from 145 to 146, so 145 could ship alone as a small patch. mainnet-v1.85.3 raised the highest version a mainnet node supports to 145. Nothing here says the roadmap was wrong: Mysten can ship the code first and still call Q1 the target. The lesson is narrower. Only one source tells you the day a feature is live for everyone, and it is not an article. One outlet, Phemex on 6 December, did read the release and wrote "set to activate on mainnet with protocol version 145".',
+			show: `${PR(28830)}: the diff is two lines in the 145 block of sui-protocol-config.`,
+			ask: 'If you ran a wallet, which side would you plan from?',
+			answer: 'The right, and you would check it every day. Plan from the release, confirm from the config.',
+			next: 'How we saw it: our own watch.',
+			refs: `${CRYPTOBRIEFING} ; ${TOKENPOST} ; ${COININSIDER} ; ${SUITLDR} ; ${PHEMEX} ; ${PR(28830)} ; ${PR(28836)} ; ${REL_145}`,
+		},
+	});
+	d.compare(s,
+		{ title: 'What the articles said', bullets: ['Crypto Briefing, 3 Dec: "targeted for Q1 2027"', 'TokenPost, 3 Dec: "planned for the coming months"', 'Coin Insider, 7 Dec: no activation date confirmed', 'Sui TLDR, 8 Dec: "mainnet planned for Q1 2027"'], step: 0.62 },
+		{ title: 'What the code said', bullets: ['#28830, 3 Dec: protocol 145 turns ML-DSA-65 on for mainnet', '#28836: everything else moved to 146, so 145 ships alone', 'mainnet-v1.85.3, 7 Dec: nodes support up to 145', LANDED ? 'Live 9 Dec, 00:05 UTC: 25 hours after release' : 'Live at the first epoch change with 5/6 of stake on it'], step: 0.62 },
+		{ y: 2.75, h: 3.95 },
+	);
+}
+
+// 04 The watch saw it first
+{
+	const s = d.slide({
+		eyebrow: 'PART 1 · THE WEEK',
+		title: 'Our watch saw it before the release notes',
+		subtitle: 'The Protocol Watch workflow runs once a day and opens a pull request when any network\'s config changes.',
+		note: {
+			explain: 'This is the tool we build today, running on its own since Thursday. Pull request 5 was its first run: mainnet 142 to 144. On the 5th it noticed a new devnet key. On the 7th, at 19:53, it noticed that mainnet and testnet nodes suddenly knew a key called reject_mldsa65_in_legacy_multisig. Nothing was switched on, but a mainnet node only knows that key if it runs software newer than the 1.85.2 release. The mainnet-v1.85.3 release page went up three and a half hours later. On the 8th it saw devnet gain validator_pq_pubkeys, a key no release note mentions yet. Nobody told the bot anything. It read the public GraphQL server, which runs the new software as soon as Mysten deploys it.' + (LANDED ? ' And at 00:06 UTC on 9 December, one minute after mainnet moved to 145, we ran the workflow by hand and it opened 17: mainnet 144 to 145, mldsa65_auth switched on.' : ''),
+			show: `${REPO}/pull/12: the report, and the times in the description.`,
+			ask: 'Why would a node know a key before the release notes are posted?',
+			answer: 'Software is deployed first and announced after. The config is what the software knows; the release page is someone writing it up.',
+			next: 'Part two: how a release actually becomes the rules.',
+			refs: `${REPO}/pull/5 ; ${REPO}/pull/11 ; ${REPO}/pull/12 ; ${REPO}/pull/13${LANDED ? ` ; ${REPO}/pull/17` : ''} ; ${REL_145}`,
 		},
 	});
 	d.table(s, [
-		['Network', 'Now', 'Since', 'Before that', 'Note'],
-		['Mainnet', '144', '4 Dec 2026, epoch 1331', '142, from 20 Nov', '143 skipped: two upgrades at once'],
-		['Testnet', '144', '26 Nov 2026, epoch 1296', '142, from 11 Nov', '143 skipped too'],
-		['Devnet', '145', '30 Nov 2026, restart', 'none', 'Restarted at 145, no older history'],
-	], { widths: [1.7, 1.1, 3.0, 2.4, 3.35], rowH: 0.62, size: 15, y: 2.95 });
+		['Pull request', 'Opened (UTC)', 'What the bot saw', 'Release page'],
+		['#5', '4 Dec', 'mainnet 142 → 144, publish charge on', 'mainnet-v1.85.2, 2 Dec'],
+		['#11', '5 Dec, 15:45', 'devnet: new key max_freeze_list_type_reads', 'none'],
+		['#12', '7 Dec, 19:53', 'mainnet nodes know reject_mldsa65_in_legacy_multisig', 'v1.85.3 at 23:21, 3.5 h later'],
+		['#13', '8 Dec, 18:44', 'devnet: validator_pq_pubkeys', 'v1.86.0 at 19:19, silent on it'],
+		...(LANDED ? [['#17', '9 Dec, 00:06', 'mainnet 144 → 145: mldsa65_auth switched on', 'mainnet-v1.85.3, 7 Dec']] : []),
+	], { widths: [1.6, 1.85, 5.35, 2.75], rowH: LANDED ? 0.52 : 0.6, size: 13.5, y: 2.85 });
+	d.bar(s, 'A node only knows a key if it runs software that has it. The config told us first.', LANDED ? 6.25 : 6.15);
+}
+
+// 05 How a release becomes the rules
+{
+	const s = d.slide({
+		eyebrow: 'PART 2 · WHAT IS TRUE',
+		title: 'How a release becomes the rules',
+		subtitle: 'Nobody flips a switch. Five steps, and only the last one changes what your transactions can do.',
+		note: {
+			explain: 'Features are merged months ahead, switched off behind a flag in the protocol config. A release raises the highest protocol version a node supports. Validators install it and announce which versions they support. When validators holding five sixths of the stake support a new version (two thirds, plus half of the remaining third: buffer_stake_for_protocol_upgrade_bps is 5000 on mainnet), the network moves to it at the next epoch change. Mainnet changes epoch once a day, at about 00:05 UTC. Everyone moves at once. You do not opt in and you cannot stay behind. A version can be skipped: mainnet went from 142 straight to 144 on 4 December, and testnet will go from 144 to 146, because no testnet release stops at 145.',
+			show: `${LIVE}: section 02, mainnet, the step 142 to 144 and "143 skipped".`,
+			ask: 'mainnet-v1.85.3 shipped on Monday night. When is post-quantum live on mainnet?',
+			answer: LANDED ? 'Already: epoch 1336, 00:05 UTC on 9 December. The config says protocol 145 and mldsa65_auth true.' : 'At the first epoch change after five sixths of stake runs it. Read protocolConfigs to know the day.',
+			next: 'The last month on each network.',
+			refs: `${PR(28830)} ; ${REL_145} ; Sui GraphQL protocolConfigs (buffer_stake_for_protocol_upgrade_bps)`,
+		},
+	});
+	d.steps(s, [
+		{ title: 'Merged, off', body: 'Code lands behind a flag. #28830 on 3 December.' },
+		{ title: 'Released', body: 'Nodes can now run a higher version. v1.85.3: up to 145.' },
+		{ title: 'Upgraded', body: 'Validators install it and announce the versions they support.' },
+		{ title: '5/6 of stake', body: 'Two thirds plus half the rest: buffer_stake_for_protocol_upgrade_bps = 5000.' },
+		{ title: 'New epoch', body: 'Everyone moves at once. Mainnet: about 00:05 UTC, daily.' },
+	], { y: 2.85, h: 3.15, bodySize: 14.5 });
+	d.bar(s, 'You do not opt in and you cannot stay behind. protocolConfigs tells you the day it happened.', 6.2);
+}
+
+// 06 The last month
+{
+	const s = d.slide({
+		eyebrow: 'READ FROM SUI GRAPHQL AND GITHUB, 9 DEC 2026',
+		title: 'The last month on each network',
+		subtitle: 'When each network moved, read from its epochs, and what has been released but is not running yet.',
+		note: {
+			explain: `Testnet went to 142 on 11 November and 144 on 26 November. Mainnet went to 142 on 20 November and 144 on 4 December, skipping 143. ${LANDED ? 'Mainnet moved to 145 this morning, 9 December, at 00:05 UTC: post-quantum accounts are live on mainnet.' : 'Mainnet has 145 released and is waiting for validators.'} Testnet has 146 released since yesterday; it will skip 145. Devnet was wiped on 7 December and restarted on 146, so it has no older history. The pattern: what testnet runs today usually reaches mainnet in one to two weeks. That is your window to test.`,
+			show: 'Protocol Watch, section 01: the three cards, then section 02 with the testnet tab.',
+			ask: 'Testnet will get 146 within days. What should a team that issues a regulated coin do this week?',
+			answer: 'Read the coin_regulation module, test freezes on testnet as soon as 146 lands, and price the 0.25 SUI charge on the freeze list into their admin scripts.',
+			next: 'Part three: the change you feel first, the publish charge.',
+			refs: `${LIVE} (sections 01 and 02) ; pnpm verify ; ${REL_145} ; ${REL_146}`,
+		},
+	});
+	d.table(s, [
+		['Network', 'Now', 'Since', 'Released, not running yet', 'Note'],
+		LANDED
+			? ['Mainnet', '145', '9 Dec, epoch 1336', 'none', '144 on 4 Dec; 143 skipped']
+			: ['Mainnet', '144', '4 Dec, epoch 1331', '145 · v1.85.3, 7 Dec', '143 skipped; 145 is ML-DSA only'],
+		['Testnet', '144', '26 Nov, epoch 1296', '146 · v1.86.0, 8 Dec', 'Will skip 145'],
+		['Devnet', '146', '7 Dec, restart', 'none', 'Wiped, no older history'],
+	], { widths: [1.6, 1.0, 2.6, 2.95, 3.4], rowH: 0.62, size: 14.5, y: 2.95 });
 	d.bar(s, 'Whatever testnet runs today usually reaches mainnet within one or two weeks. That is your test window.', 5.85);
 }
 
-// 04 The charge: how it is calculated
+// 07 The charge: how it is calculated
 {
 	const s = d.slide({
-		eyebrow: 'THE PUBLISH CHARGE · PR #28637',
+		eyebrow: 'PART 3 · WHAT IT COSTS YOU · PR #28637',
 		title: 'Publishing now costs at least 1 SUI',
 		subtitle: 'Each Publish or Upgrade command in a transaction pays the charge, in MIST, whatever the gas price.',
 		note: {
@@ -119,10 +225,10 @@ d.statement({
 	d.bar(s, 'Mainnet, testnet and devnet all charge it today. Mainnet since 4 December.', 6.2);
 }
 
-// 05 Where it shows
+// 08 Where it shows
 {
 	const s = d.slide({
-		eyebrow: 'WHERE IT SHOWS · TESTNET, 4 DEC',
+		eyebrow: 'PART 3 · WHERE IT SHOWS · TESTNET, 4 DEC',
 		title: 'The charge hides inside computation_cost',
 		subtitle: 'Our class package, upgrade_kit: 2 modules, dependencies 0x1 and 0x2. The calculator said 1.04 SUI.',
 		note: {
@@ -143,10 +249,10 @@ d.statement({
 	d.bar(s, 'computation_cost = charge + ordinary computation. Subtract the charge before you compare releases.', 5.85);
 }
 
-// 06 The two traps
+// 09 The two traps
 {
 	const s = d.slide({
-		eyebrow: 'THE BUDGET TRAP · FAILED TRANSACTIONS PAY',
+		eyebrow: 'PART 3 · THE BUDGET TRAP · FAILED TRANSACTIONS PAY',
 		title: 'Two ways to lose money on a publish',
 		subtitle: 'Both run on testnet with the same package. Signing does not check that a budget covers the charge.',
 		note: {
@@ -165,10 +271,10 @@ d.statement({
 	);
 }
 
-// 07 Price a release
+// 10 Price a release
 {
 	const s = d.slide({
-		eyebrow: 'PRICING A RELEASE',
+		eyebrow: 'PART 3 · PRICING A RELEASE',
 		title: 'Price it before you send it',
 		subtitle: 'Charge from the live rates, storage from your bytecode size, a margin for computation. Then check your script\'s budget.',
 		note: {
@@ -190,11 +296,11 @@ d.statement({
 	], 8.75, 2.85, 3.7, { size: 15.5, step: 0.72 });
 }
 
-// 08 New framework functions
+// 11 New framework functions
 {
 	const s = d.slide({
 		tone: 'dark',
-		eyebrow: 'FRAMEWORK · PROTOCOL 141 AND 142',
+		eyebrow: 'PART 4 · YOUR CODE · PROTOCOL 141 AND 142',
 		title: 'New functions you can use today',
 		subtitle: 'On testnet and mainnet. Both are in move/upgrade_kit, published and tested on testnet.',
 		note: {
@@ -223,10 +329,10 @@ d.statement({
 	].join('\n'), { size: 11.5, y: 2.72, h: 4.12, lang: 'MOVE' });
 }
 
-// 09 New errors and API changes
+// 12 New errors and API changes
 {
 	const s = d.slide({
-		eyebrow: 'ERRORS AND APIS · RELEASES 1.84 AND 1.85',
+		eyebrow: 'PART 4 · YOUR CODE · RELEASES 1.84 AND 1.85',
 		title: 'New errors and API changes',
 		subtitle: 'What your client code may now see. Each one is from the release notes, with its pull request.',
 		note: {
@@ -234,7 +340,7 @@ d.statement({
 			show: 'Open the 1.85.2 release notes and search for "retriable".',
 			ask: 'Your bot sends many transactions from one address, in parallel, on one gas coin. Which change hits you?',
 			answer: 'OwnedObjectConflict. Use separate gas coins, or pay gas from the address balance, and retry on that error.',
-			next: 'What each network runs right now.',
+			next: 'What testnet gets next, with 146.',
 			refs: `${PR(28519)} ; ${PR(28136)} ; ${PR(28541)} ; ${PR(28535)} ; ${PR(28470)} ; ${PR(28721)}`,
 		},
 	});
@@ -248,17 +354,43 @@ d.statement({
 	], { y: 2.6, h: 1.95, bodySize: 14 });
 }
 
-// 10 What each network runs now
+// 13 Coming to testnet with 146
 {
 	const s = d.slide({
-		eyebrow: 'RIGHT NOW · READ LIVE',
-		title: 'What each network runs',
-		subtitle: 'Feature flags, 4 December 2026. Protocol Watch reads them live; this is the class-day snapshot.',
+		eyebrow: 'PART 4 · YOUR CODE · TESTNET-V1.86.0',
+		title: 'What testnet gets next: protocol 146',
+		subtitle: 'Released 8 December. From the release notes and the 146 block of sui-protocol-config.',
 		note: {
-			explain: 'The publish charge, deferred double spends and staggered submission are on everywhere. Testnet adds post-quantum ML-DSA-65 accounts (the Day 1 class), Ristretto255 operations and Bulletproofs (confidential amounts). Devnet adds what is furthest out: transactions that expire, the freeze list and coin regulation for regulated stablecoins, and VDFs. "Not in this version" means the network\'s software does not even know the flag yet.',
-			show: `${LIVE}#networks: the feature table. Then section 04, everything that differs: 19 keys.`,
+			explain: 'Protocol 146 is the regulated-coin release. It creates the FreezeList system object at 0xcf, which transactions read implicitly, without anyone passing it in. It adds a coin_regulation module and a ComplianceCap, so an issuer can freeze an address or pause a coin type, and validators refuse to sign a transaction that touches a paused coin or a frozen address. Then the one that is in no release note: pull request 28763 charges 0.25 SUI for each mutable input of a listed system object, and 146 lists 0xcf, the freeze list, and 0xfa, the forwarding address registry. Most apps never take either as a mutable input; an issuer freezing addresses does, every time. The PR ticked no release-note box, so only the config shows it: mutable_system_object_input_charge, 250000000 MIST, on devnet today. Two more: secp256r1 keys in the rare compact encoding (prefix 0x05) can no longer sign; ordinary compressed keys, prefix 0x02 or 0x03, are not what the change names. And a validator closes a checkpoint early when its queue has not drained for one second, so when consensus is slow there are 33 to 50 percent more checkpoints, some holding only randomness transactions. Indexers that assume a checkpoint size will see more, smaller ones.',
+			show: `${REL_146}, the Protocol section. Then ${LIVE}: devnet, mutable_system_object_input_charge.`,
+			ask: 'You run a regulated stablecoin. Your freeze script has a 0.1 SUI budget. What happens on 146?',
+			answer: 'It needs at least 0.25 SUI more, per mutable freeze-list input. Below that it runs out of gas, like the publish trap.',
+			next: 'So what does each network run right now?',
+			refs: `${REL_146} ; ${PR(28731)} ; ${PR(28742)} ; ${PR(28745)} ; ${PR(28759)} ; ${PR(28765)} ; ${PR(28763)} ; ${PR(28652)} ; ${PR(28697)}`,
+		},
+	});
+	d.grid(s, [
+		{ title: 'Freeze list at 0xcf', body: 'A system object for coin regulation, read implicitly: you never pass it in. #28731 #28742' },
+		{ title: 'coin_regulation', body: 'A Move module and ComplianceCap: freeze an address, pause a coin type. #28745' },
+		{ title: 'Refused at signing', body: 'A transaction touching a paused coin or a frozen address is never signed. #28765' },
+		{ title: '0.25 SUI system input', body: 'Each mutable input of 0xcf or 0xfa pays 0.25 SUI. In no release note. #28763' },
+		{ title: 'Strict secp256r1 keys', body: 'Keys in the compact 0x05 encoding can no longer sign or verify. #28652' },
+		{ title: 'More checkpoints', body: 'A queue not drained for 1 s closes a checkpoint early: 33-50% more when commits are slow. #28697' },
+	], { y: 2.75, h: 1.62, bodySize: 14 });
+	d.bar(s, 'Testnet goes 144 → 146: no testnet release stops at 145. If the pattern holds, mainnet follows in one or two weeks.', 6.42);
+}
+
+// 14 What each network runs now
+{
+	const s = d.slide({
+		eyebrow: 'PART 4 · RIGHT NOW · READ LIVE',
+		title: 'What each network runs',
+		subtitle: LANDED ? 'Feature flags read on 9 December 2026. Protocol Watch reads them live.' : 'Feature flags read on 9 December 2026. "in 145" and "in 146": released, waiting for validators.',
+		note: {
+			explain: `The publish charge, deferred double spends and staggered submission are on everywhere. ${LANDED ? 'Post-quantum ML-DSA-65 accounts, the Day 1 class, are now on mainnet too, since this morning.' : 'Post-quantum ML-DSA-65 accounts, the Day 1 class, are on testnet and devnet, and in 145 for mainnet.'} Testnet also has Ristretto255 operations and Bulletproofs, for confidential amounts. The freeze list and coin regulation are on devnet and come to testnet with 146. Devnet keeps what is furthest out: transactions that expire and VDFs. "Not in this version" means the network\'s software does not even know the flag yet.`,
+			show: `${LIVE}#networks: the feature table. Then section 04, everything that differs.`,
 			ask: 'Which of these would you build on today, and on which network?',
-			answer: 'Mainnet features for production. Testnet for post-quantum and confidential amounts, which are next. Devnet only for experiments: it restarts.',
+			answer: 'Mainnet features for production. Testnet for what is next: confidential amounts, and regulated coins once 146 lands. Devnet only for experiments: it was wiped again on 7 December.',
 			next: 'One devnet feature in a minute: transactions that expire.',
 			refs: `${LIVE} ; pnpm watch (the report ends with this table)`,
 		},
@@ -267,41 +399,41 @@ d.statement({
 		['Feature', 'Mainnet', 'Testnet', 'Devnet'],
 		['Publish and upgrade charge', 'on', 'on', 'on'],
 		['Owned-object double spends deferred', 'on', 'on', 'on'],
-		['Post-quantum accounts (ML-DSA-65)', 'off', 'on', 'on'],
+		['Post-quantum accounts (ML-DSA-65)', LANDED ? 'on' : 'off · in 145', 'on', 'on'],
 		['Ristretto255 operations and Bulletproofs', 'off', 'on', 'on'],
 		['Transactions that expire', 'off', 'off', 'on'],
-		['Freeze list and coin regulation', 'not in this version', 'not in this version', 'on'],
+		['Freeze list and coin regulation', 'not in this version', 'off · in 146', 'on'],
 		['Verifiable delay functions', 'off', 'off', 'on'],
 	], { widths: [4.9, 2.2, 2.2, 2.25], rowH: 0.5, size: 14, y: 2.75 });
 }
 
-// 11 Transaction expiry: one slide
+// 15 Transaction expiry: one slide
 {
 	const s = d.slide({
-		eyebrow: 'DEVNET ONLY · PR #28542',
+		eyebrow: 'PART 4 · DEVNET ONLY · PR #28542',
 		title: 'Transactions that expire',
 		subtitle: 'A preview, off on testnet and mainnet. One fact to file away, not to build on yet.',
 		note: {
-			explain: 'A transaction can now carry min_timestamp and max_timestamp, in whole Unix seconds. Before the window validators reject it with a retriable error, TransactionNotYetValid. After it, it aborts with TransactionExpired. That makes a quote that is valid for 60 seconds, or a payout that cannot run before Friday, a property of the transaction itself. It is on devnet only, and the SDK support is still settling, so file it away and watch for the flag on testnet.',
+			explain: 'A transaction can now carry min_timestamp and max_timestamp, in whole Unix seconds. Before the window validators reject it with a retriable error, TransactionNotYetValid. After it, it aborts with TransactionExpired. That makes a quote that is valid for 60 seconds, or a payout that cannot run before Friday, a property of the transaction itself. It is on devnet only. Protocol 146 does not turn it on for testnet either, though testnet-v1.86.0 already reports an expired transaction as TRANSACTION_EXPIRED over gRPC instead of UNKNOWN (#28740). File it away and watch for the flag.',
 			show: `${LIVE}#networks: enable_timestamp_transaction_expiration, off, off, on.`,
 			ask: 'What would you use it for first?',
 			answer: 'Quotes and swaps that must not fill late, signed orders, scheduled payouts.',
 			next: 'Habits for upgrade weeks.',
-			refs: `${PR(28542)} ; ${REL_144}`,
+			refs: `${PR(28542)} ; ${PR(28740)} ; ${REL_144} ; ${REL_146}`,
 		},
 	});
 	d.steps(s, [
 		{ title: 'A window', body: 'min_timestamp and max_timestamp on the transaction, in whole Unix seconds.' },
 		{ title: 'Too early', body: 'Rejected with a retriable error, TransactionNotYetValid. Send it again later.' },
 		{ title: 'Too late', body: 'Aborts with TransactionExpired. A 60-second quote cannot be paid at minute five.' },
-		{ title: 'Where', body: 'Devnet only, behind a feature flag. Watch for it on testnet.' },
+		{ title: 'Where', body: 'Devnet only. Not in testnet\'s 146 either. Watch for the flag.' },
 	], { y: 2.95, h: 3.1, bodySize: 15 });
 }
 
-// 12 Habits
+// 16 Habits
 {
 	const s = d.slide({
-		eyebrow: 'HABITS FOR UPGRADE WEEKS',
+		eyebrow: 'PART 5 · STAYING AHEAD',
 		title: 'How to stay ahead of the next one',
 		subtitle: 'What a team that was not surprised this week did differently.',
 		note: {
@@ -317,25 +449,25 @@ d.statement({
 		{ title: 'Price before you publish', body: 'Charge + storage + a margin. Never a hard-coded 0.1 or 0.5 SUI budget.' },
 		{ title: 'Slim the package', body: 'Each module and dependency costs 0.01 SUI on every publish and upgrade.' },
 		{ title: 'Upgrade or republish', body: 'Both pay the charge. Upgrading keeps the original id and types; republishing starts over.' },
-		{ title: 'Rehearse on testnet', body: 'Testnet ran 144 eight days before mainnet. Deploy there with your real script.' },
-		{ title: 'Read the config', body: 'protocolConfigs on GraphQL is the truth for what a network does today.' },
+		{ title: 'Rehearse on testnet', body: 'Testnet ran 144 eight days before mainnet. 146 is next: deploy there with your real script.' },
+		{ title: 'Read the config', body: 'Not the headline. protocolConfigs says what a network does today.' },
 		{ title: 'Watch it in CI', body: 'A daily job that opens a pull request when a network changes.' },
 	], { y: 2.6, h: 1.95, bodySize: 14.5 });
 }
 
-// 13 Protocol Watch
+// 17 Protocol Watch
 {
 	const s = d.slide({
-		eyebrow: 'THE DEMO',
+		eyebrow: 'PART 5 · THE DEMO',
 		title: 'Protocol Watch',
 		subtitle: `${LIVE.replace('https://', '')} · no server: the page reads Sui GraphQL from your browser.`,
 		note: {
-			explain: 'Protocol Watch is what we built for today. It reads the protocol config of all three networks, shows what each runs and what changed in every upgrade a network actually ran, prices a publish from the live rates, and splits a real transaction\'s cost into the charge and the rest. The same code runs as a CLI, pnpm watch, and as a daily GitHub workflow that opens a pull request when a network changes. Its first run, on 4 December, opened pull request 5: mainnet 142 to 144, with the charge switched on.',
-			show: `Walk the page top to bottom. Then open ${REPO}/pull/5: the report the workflow wrote.`,
+			explain: 'Protocol Watch is what we built for today. It reads the protocol config of all three networks, shows what each runs and what changed in every upgrade a network actually ran, prices a publish from the live rates, and splits a real transaction\'s cost into the charge and the rest. The same code runs as a CLI, pnpm watch, and as a daily GitHub workflow that opens a pull request when a network changes. Its first run, on 4 December, opened pull request 5: mainnet 142 to 144, with the charge switched on. Since then it opened 11, 12 and 13 on its own, and 12 is the one that saw the mainnet key before the release page.' + (LANDED ? ' 17 is mainnet going to 145.' : ''),
+			show: `Walk the page top to bottom. Then open ${REPO}/pull/${WATCH_PR}: the report the workflow wrote, and merge it live.`,
 			ask: 'GraphQL has no config for mainnet version 143. Why?',
 			answer: 'Mainnet never ran 143: it went from 142 to 144. GraphQL serves the versions a network actually ran.',
 			next: 'Your turn.',
-			refs: `${LIVE} ; ${REPO} ; ${REPO}/pull/5`,
+			refs: `${LIVE} ; ${REPO} ; ${REPO}/pull/5 ; ${REPO}/pull/${WATCH_PR}`,
 		},
 	});
 	image(s, 'shot-upgrades.png', 0.89, 2.72, 7.5, 4.14);
@@ -348,10 +480,10 @@ d.statement({
 	], 8.7, 2.85, 3.75, { size: 15.5, step: 0.72 });
 }
 
-// 14 Hands on
+// 18 Hands on
 {
 	const s = d.slide({
-		eyebrow: 'HANDS ON',
+		eyebrow: 'PART 5 · HANDS ON',
 		title: 'Run it on your own code',
 		subtitle: 'Laptop with Node 22, pnpm and the Sui CLI on testnet. At least 3 testnet SUI for step 5.',
 		note: {
@@ -359,7 +491,7 @@ d.statement({
 			show: 'Do each step on the projector first, then give the room 25 minutes.',
 			ask: 'What did the calculator say about the budget in your deploy script?',
 			answer: 'Collect three answers. Anyone at 0.1 or 0.5 SUI has found a real bug in their pipeline.',
-			next: 'Take home.',
+			next: 'Two questions you will get.',
 			refs: `${REPO}#run-it`,
 		},
 	});
@@ -372,14 +504,53 @@ d.statement({
 	], { y: 2.95, h: 3.3, bodySize: 14.5 });
 }
 
-// 15 Take home
+// 19 Two questions you will get
+{
+	const s = d.slide({
+		eyebrow: 'TWO QUESTIONS YOU WILL GET',
+		title: 'Two questions you will get',
+		subtitle: 'Both come straight out of this week. Have the answers ready.',
+		note: {
+			explain: `Question one: "Is post-quantum live on Sui mainnet now?" ${LANDED ? 'Yes, since epoch 1336, 00:05 UTC on 9 December: protocol 145, mldsa65_auth true. It is opt-in. Nothing changes for an account until it adds an ML-DSA-65 key, and the Day 1 Q-Wallet flow, add the key as an alias and retire the old one, is how you move without changing your address.' : 'Released, not live. mainnet-v1.85.3 carries protocol 145, and it switches on at the first epoch change after five sixths of stake runs it. When it does, it is opt-in: nothing changes for an account until it adds an ML-DSA-65 key.'} One catch: from 145 a legacy-format multisig with an ML-DSA-65 member is refused. The current format, which the TypeScript SDK writes, works at the same address. Question two: "Does any of this break my app?" Three things might. A hard-coded publish budget below the charge, which starts at 1 SUI. An admin script that freezes addresses, once 146 adds 0.25 SUI per mutable freeze-list input. And a parallel sender reusing one gas coin, which now gets OwnedObjectConflict.`,
+			show: 'Ask the room the first question before you show the answers. Let someone check protocolConfigs live.',
+			ask: 'Where would you check question one yourself, tomorrow?',
+			answer: `${LIVE}, or the GraphQL query protocolConfigs { protocolVersion } on mainnet, and look for mldsa65_auth.`,
+			next: 'The line to remember from today.',
+			refs: `${REL_145} ; ${PR(28829)} ; ${PR(28637)} ; ${PR(28763)} ; ${PR(28519)}`,
+		},
+	});
+	d.compare(s,
+		{ title: '"Is post-quantum live on mainnet?"', bullets: LANDED
+			? ['Yes: epoch 1336, 00:05 UTC on 9 December', 'Protocol 145: mldsa65_auth is true', 'Opt-in: add the key as an alias, keep the address', 'Legacy-format multisig with ML-DSA: refused']
+			: ['Released in mainnet-v1.85.3, not live yet', 'Live at the first epoch change with 5/6 of stake', 'Opt-in: add the key as an alias, keep the address', 'Legacy-format multisig with ML-DSA: refused'], step: 0.62 },
+		{ title: '"Does any of this break my app?"', bullets: ['A publish budget below the charge, 1 SUI+: lost', 'Freeze scripts on 146: +0.25 SUI per input', 'Parallel sends on one gas coin: OwnedObjectConflict', 'Check: pnpm verify, then price your release'], step: 0.62 },
+		{ y: 2.75, h: 3.95 },
+	);
+}
+
+// 20 The line
+d.statement({
+	eyebrow: 'THE LINE',
+	line1: 'The headline said 2027. The config said this week.',
+	line2: LANDED ? 'Post-quantum is on mainnet.\nThe config showed it first.' : 'Post-quantum is one epoch away.\nThe config will say which day.',
+	body: 'Release notes say what is coming, articles give you a quarter, and protocolConfigs says what is true right now. Read it before you ship, and let a bot read it every day.',
+	note: {
+		explain: 'Say it slowly: "The headline said 2027. The config said this week." Be fair to the press: the roadmap target is real, and Mysten may still call Q1 2027 the date for wallets and audits. The point is where you look for the day it happens to you. Not an article, not a tweet: the protocol config of the network you deploy to.',
+		show: 'Leave it up for a beat.',
+		ask: 'What will you read first the next time you see an upgrade headline?',
+		answer: 'The release notes for what is coming, and protocolConfigs for what is live.',
+		next: 'Take home.',
+	},
+});
+
+// 21 Take home
 d.statement({
 	eyebrow: 'TAKE HOME',
 	line1: 'The protocol config is the truth. Read it before you ship.',
 	line2: 'Publishing costs 1 SUI now.\nThe next change is already on testnet.',
 	body: `Price every release, stop hard-coding budgets, rehearse on testnet, and let a daily job turn the next upgrade into a pull request. Code and the workflow: ${REPO.replace('https://', '')}.`,
 	note: {
-		explain: 'Close on the habit, not the numbers: the numbers will change again, and the habit of reading what each network runs catches every change.',
+		explain: 'Close on the habit, not the numbers: the numbers changed twice while this deck was being written, and the habit of reading what each network runs caught every change.',
 		show: 'Leave the repo and the live page on screen for questions.',
 		ask: 'What will you check in your own pipeline tonight?',
 		answer: 'The gas budget in the deploy script, and whether anyone watches testnet.',
@@ -390,12 +561,14 @@ d.statement({
 
 const header = `# Day 2 Speaker Notes: What Changed on Sui
 
-The latest protocol upgrades and what they mean for your code. SuiHub Lagos, December 2026. Deck: teaching/Day2_What_Changed_on_Sui.pptx (15 slides, rebuilt with \`pnpm slides\`). Demo: ${LIVE}. Repo: ${REPO}.
+The latest protocol upgrades and what they mean for your code, told as the week of 3 to 9 December 2026. SuiHub Lagos. Deck: teaching/Day2_What_Changed_on_Sui.pptx (21 slides, rebuilt with \`pnpm slides\`). Demo: ${LIVE}. Repo: ${REPO}.
 
 ## Before class
 
-- Open ${LIVE}. The three cards should read mainnet 144, testnet 144, devnet 145 (or newer: if a network moved, section 02 shows the new step, and that is a better class).
-- Run \`pnpm verify\` from the repo on the morning of class. Every line should end in PASS. If a network upgraded since 4 December, the rate checks still pass unless the charge itself changed.
+- Open ${LIVE}. The three cards should read mainnet ${LANDED ? '145' : '144 (or 145 if it moved since)'}, testnet 144 (or 146 if it moved since), devnet 146. If a network moved, section 02 shows the new step: say so, it proves the point of the class.
+- Run \`pnpm verify\` from the repo on the morning of class. Every line should end in PASS. A protocol version line fails if a network moved since the deck was built; that is news, not a bug.
+- Open the release pages for slide 2: ${REL_145} and ${REL_146}.
+- Open ${REPO}/pull/12 and ${REPO}/pull/${WATCH_PR} for slide 4. Merge ${WATCH_PR} live on slide 17 (close the older watch pull requests as superseded). If the workflow opened a newer one overnight, merge that instead.
 - Have the checker ready on testnet with the four example runs (they are buttons under the digest field).
 - Students need a laptop with Node 22+, pnpm and the Sui CLI on testnet, and 3 testnet SUI from faucet.sui.io only for the optional publish in the hands-on.
 
@@ -403,11 +576,12 @@ The latest protocol upgrades and what they mean for your code. SuiHub Lagos, Dec
 
 | Slides | Minutes | What happens |
 |---|---|---|
-| 1 to 3 | 15 | Why upgrades matter, the last month on each network |
-| 4 to 7 | 30 | The publish charge: calculation, where it shows, the two traps, pricing a release |
-| 8 to 11 | 30 | New framework functions, new errors and APIs, what each network runs, expiry |
-| 12 to 13 | 15 | Habits, Protocol Watch |
-| 14 to 15 | 30 | Hands on, take home, questions |
+| 1 to 4 | 15 | The week: the headline, the code, our watch |
+| 5 to 6 | 10 | How a release becomes the rules, the last month on each network |
+| 7 to 10 | 25 | The publish charge: calculation, where it shows, the two traps, pricing a release |
+| 11 to 15 | 25 | Framework, errors and APIs, testnet's 146, what each network runs, expiry |
+| 16 to 18 | 30 | Habits, Protocol Watch, hands on |
+| 19 to 21 | 15 | Two questions, the line, take home, questions |
 
 ## Testnet runs used in class (4 Dec 2026)
 
@@ -419,10 +593,12 @@ The latest protocol upgrades and what they mean for your code. SuiHub Lagos, Dec
 
 ## Sources
 
-- Sui release notes, mainnet-v1.84.1 (protocol 142): ${REL_142}
-- Sui release notes, mainnet-v1.85.2 (protocol 144): ${REL_144}
-- The publish charge: ${PR(28637)}. clock::borrow: ${PR(28241)}. derived_object::release: ${PR(28418)}. Move.toml lints: ${PR(28181)}. Expiry: ${PR(28542)}.
-- Sui GraphQL protocolConfigs and epochs on mainnet, testnet and devnet, read on 4 Dec 2026 (\`pnpm verify\`).
+- Sui release notes: mainnet-v1.84.1 (protocol 142) ${REL_142} ; mainnet-v1.85.2 (144) ${REL_144} ; mainnet-v1.85.3 (145, published 7 Dec 23:21 UTC) ${REL_145} ; testnet-v1.86.0 (146, 8 Dec 19:19 UTC) ${REL_146} ; devnet-v1.86.0 (7 Dec 18:42 UTC) ${REL_DEV146}.
+- sui-protocol-config at mainnet-v1.85.3 and testnet-v1.86.0: the 145 block sets mldsa65_auth and reject_mldsa65_in_legacy_multisig; the 146 block sets the freeze list, coin regulation, strict secp256r1 keys, compressed validator keys, the 0.25 SUI charge on 0xcf and 0xfa, and early checkpoints. Neither turns on transaction expiry.
+- Pull requests: ML-DSA-65 on mainnet in 145 ${PR(28830)} (merged 3 Dec 19:57 UTC) ; legacy multisig ${PR(28829)} ; 145 isolated ${PR(28836)} ; system object input charge ${PR(28763)} ; freeze list ${PR(28731)} ; coin regulation ${PR(28745)} ${PR(28759)} ${PR(28765)} ; strict secp256r1 ${PR(28652)} ; early checkpoints ${PR(28697)} ; expired error kind ${PR(28740)} ; the publish charge ${PR(28637)} ; clock::borrow ${PR(28241)} ; derived_object::release ${PR(28418)} ; Move.toml lints ${PR(28181)} ; expiry ${PR(28542)}.
+- Articles on slide 3, read 9 Dec: Crypto Briefing, 3 Dec 11:14 EST ${CRYPTOBRIEFING} ; TokenPost, 3 Dec 19:12 EST ${TOKENPOST} ; Phemex, 6 Dec ${PHEMEX} ; Coin Insider, 7 Dec ${COININSIDER} ; The Weekly Sui TLDR #102, 8 Dec ${SUITLDR}.
+- Protocol Watch pull requests: ${REPO}/pull/5 , /pull/11 , /pull/12 , /pull/13.
+- Sui GraphQL protocolConfigs and epochs on mainnet, testnet and devnet, read on 4 and 9 Dec 2026 (\`pnpm verify\`).
 
 `;
 
