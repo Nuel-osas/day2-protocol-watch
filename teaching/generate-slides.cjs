@@ -1,9 +1,10 @@
-// Day 2 deck: What's New on Sui (25 slides) and speaker notes. Run: pnpm slides
+// Day 2 deck: What's New on Sui (24 slides) and speaker notes. Run: pnpm slides
 // The Sui the class knows, and what changed since 4 September 2026, when mainnet ran protocol 135.
 // Told as three months (nine upgrades to 145 this morning), then one transaction walked through
 // eight stops (sign, submit, PTB, Move, framework, balances, gas, read): what you knew at 135 and
-// what it is at 145, with the date each change reached mainnet. Then the recap, what comes next,
-// the build (Protocol Watch, hands on), two questions, the line, take home.
+// what it is at 145, with the date each change reached mainnet, written as what it means for the
+// student rather than syntax. Then what comes next, the build (Protocol Watch, hands on), two
+// questions, the line, twelve dated tips, and a closing quiz on them (teaching/day2-quiz.md).
 // Facts: Sui GraphQL epochs and protocolConfigs on mainnet, 135 against 145 (pnpm verify, sections
 // 7 to 9), the release notes of mainnet-v1.78.1 to mainnet-v1.85.3 and testnet-v1.86.0, the pull
 // requests and SIP named on each slide, the JSON-RPC migration page on docs.sui.io, npm for
@@ -24,7 +25,7 @@ const COININSIDER = 'https://www.coininsider.org/news/sui-testnet-post-quantum-a
 const SUITLDR = 'https://suitldr.substack.com/p/the-weekly-sui-tldr-102';
 const PHEMEX = 'https://phemex.com/news/article/sui-postquantum-signatures-coded-for-mainnet-activation-in-protocol-version-145-105829';
 
-// The newest pull request the watch workflow opened: merged live on slide 21.
+// The newest pull request the watch workflow opened: merged live on slide 18.
 const WATCH_PR = 17;
 const OUT = process.env.SLIDES_OUT || path.join(__dirname, 'Day2_Whats_New_on_Sui.pptx');
 const NOTES = path.join(__dirname, 'day2-speaker-notes.md');
@@ -48,7 +49,7 @@ const short = (d) => `${d.slice(0, 8)}...${d.slice(-4)}`;
 const shortId = (id) => `${id.slice(0, 6)}...${id.slice(-4)}`;
 const scan = (kind, id) => `https://suiscan.xyz/testnet/${kind}/${id}`;
 
-const TOTAL = 25;
+const TOTAL = 24;
 const d = createDeck({
 	title: "What's New on Sui: The Sui You Know, and What Changed Since 4 September",
 	subject: 'Day 2, SuiHub Lagos, December 2026',
@@ -225,7 +226,7 @@ d.cover({
 	const s = d.slide({
 		eyebrow: 'STOP 1 OF 8 · SIGN',
 		title: 'Sign: a seventh scheme',
-		subtitle: 'Account signature schemes, and two crypto functions that now abort instead of answering wrong.',
+		subtitle: 'Who can sign for an account, and how an account moves to post-quantum keys without moving its assets.',
 		note: {
 			explain: 'In September an account could sign with six schemes: Ed25519, Secp256k1, Secp256r1, MultiSig, zkLogin and Passkey. Since this morning there is a seventh, ML-DSA-65, the NIST post-quantum standard FIPS 204, signature flag 7. It is opt-in: nothing changes for an account until it adds an ML-DSA-65 key, and with address aliases, which were already live in September, it can add one and keep its address: that was Day 1. One catch: a multisig in the legacy format with an ML-DSA-65 member is refused; the current format works at the same address. Two quieter changes on 20 November: secp256r1_ecrecover used to return a key that could never verify when a signature\'s recovered x overflowed; now it aborts. And groth16::verify_groth16_proof used to return false for a verifying key of the wrong length; now it aborts. If your code treats false as "invalid proof, carry on", a bad key now aborts the whole transaction instead.',
 			show: 'Day 1\'s Q-Wallet: the ML-DSA-65 alias flow, now on mainnet.',
@@ -236,11 +237,11 @@ d.cover({
 		},
 	});
 	stop(s, [
-		['Schemes', 'Six: Ed25519, Secp256k1, Secp256r1, MultiSig, zkLogin, Passkey', 'Seven: + ML-DSA-65, flag 7, FIPS 204, post-quantum', '145 · 9 Dec'],
-		['Multisig', 'Legacy and current formats both accepted', 'Legacy format with an ML-DSA-65 member is refused', '145 · 9 Dec'],
-		['secp256r1_ecrecover', 'An overflowing x returned a key that never verifies', 'Aborts with EFailToRecoverPubKey', '142 · 20 Nov'],
-		['groth16 verify', 'A verifying key of the wrong length returned false', 'Aborts with EInvalidVerifyingKey', '142 · 20 Nov'],
-	], { bar: 'Opt-in: add an ML-DSA-65 key as an alias and keep your address (Day 1). Nothing changes until you do.' });
+		['Account keys', 'Six schemes, none post-quantum', 'Seven: + ML-DSA-65, post-quantum', '145 · 9 Dec'],
+		['Going post-quantum', 'Not possible on mainnet', 'Add an ML-DSA-65 key as an alias: same address, same objects', '145 · 9 Dec'],
+		['Old multisig format', 'Accepted', 'Refused with an ML-DSA-65 member; the current format works at the same address', '145 · 9 Dec'],
+		['Proof verifier contracts', 'A malformed groth16 key returned false', 'It aborts the whole transaction: check the key first', '142 · 20 Nov'],
+	], { bar: 'Opt-in: nothing changes for an account until it adds an ML-DSA-65 key (Day 1).' });
 }
 
 // 08 Stop 2: Submit
@@ -274,54 +275,22 @@ d.cover({
 		subtitle: 'What a programmable transaction block may pass from one command to the next.',
 		note: {
 			explain: 'The biggest PTB change since PTBs. In September a PTB could pass values between commands, and pass an input or a result into a call by reference, but it could not call a Move function that returns a reference. So any API that hands out &mut to something inside an object (balance_mut, borrow_mut, config_mut) was off limits from a PTB, and packages wrote wrapper functions for every combination. Since 6 November it can: the reference comes back as a result and later commands use it, within limits: 64 live at once, 16 returned by one command, 256 in the transaction. On 11 September TxContext got rules: at most one &mut TxContext, any number of &TxContext, never by value and never returned; break them and you get InvalidTxContext before anything runs, instead of an odd borrow or arity error. On 25 September, argument indices that point nowhere are refused at signing. And the CLI learned withdrawal(amount), so sui client ptb can spend from an address balance.',
-			show: 'Next slide: the reference PTB we ran on testnet this morning.',
+			show: `Run the reference PTB from move/whats_new/README.md with --dry-run on the projector (it spends nothing), then open ${scan('tx', WN.reference)}.`,
 			ask: 'Which wrapper functions in your package exist only because PTBs could not take references?',
 			answer: 'Typical ones: deposit_to_vault_balance, set_fee_on_config, anything that borrows a field and calls one function on it. New code can expose the reference and let the PTB compose.',
-			next: 'The PTB itself.',
+			next: 'Stop four: Move.',
 			refs: `${PR(28291)} ; ${PR(27451)} ; ${PR(27938)} ; ${PR(27351)} ; ${REL('mainnet-v1.83.1')}`,
 		},
 	});
 	stop(s, [
-		['Returned references', 'A function returning &T or &mut T could not be called from a PTB', 'It can. Later commands use the reference: 64 live, 16 per command, 256 per PTB', '140 · 6 Nov'],
-		['TxContext', 'Any form; bad shapes failed late with odd errors', 'One &mut or any number of &, never by value or returned: else InvalidTxContext', '136 · 11 Sep'],
-		['Argument indices', 'An index pointing nowhere failed at execution', 'Refused at signing', '137 · 25 Sep'],
-		['Withdrawals', 'sui client ptb had no syntax for them', 'withdrawal(amount) and withdrawal<T>(amount) inputs', 'CLI v1.81'],
-	], { rowH: 0.78 });
+		['Returned references', 'A function returning &T or &mut T could not be called from a PTB', 'It can: the reference flows into later commands', '140 · 6 Nov'],
+		['Wrapper functions', 'A Move wrapper, and a publish, for each combination', 'Compose framework calls in the PTB: less to write, less to publish at 1 SUI+', '140 · 6 Nov'],
+		['Limits', 'Nothing to limit', '64 live references, 16 returned per command, 256 per transaction', '140 · 6 Nov'],
+		['TxContext mistakes', 'Failed late, with confusing errors', 'Refused before anything runs: InvalidTxContext', '136 · 11 Sep'],
+	], { bar: `Ran on testnet today: coin::balance_mut on the gas coin, its &mut Balance straight into balance::split. ${short(WN.reference)}.` });
 }
 
-// 10 PTB code
-{
-	const s = d.slide({
-		tone: 'dark',
-		eyebrow: 'STOP 3 OF 8 · PTB · RUN ON TESTNET, 9 DEC',
-		title: 'A reference, passed between commands',
-		subtitle: `${short(WN.reference)}: success. Before 6 November this PTB could not run on mainnet.`,
-		note: {
-			explain: 'coin::balance_mut is an ordinary public function in the framework that returns &mut Balance<SUI> from a coin. Here it takes the gas coin. Its result, a mutable reference, goes straight into balance::split, which takes 1,000 MIST out of it, and the split balance becomes a new coin. The reference never leaves the transaction: it is gone when the PTB ends. In September this needed a Move function written for it. Now three calls to the framework do it, and the TypeScript is the same shape: tx.moveCall returns the reference as a result, and you pass it on.',
-			show: `Run it with --dry-run on the projector: it needs a funded testnet address and spends nothing. Then open ${scan('tx', WN.reference)}.`,
-			ask: 'Can you return the reference from the PTB, or store it?',
-			answer: 'No. A reference lives only inside the transaction. Only values leave it: transferred, shared or stored in an object.',
-			next: 'Stop four: Move.',
-			refs: `${PR(28291)} ; ${scan('tx', WN.reference)} ; move/whats_new/README.md`,
-		},
-	});
-	d.code(s, [
-		'# coin::balance_mut returns &mut Balance<SUI>; split takes it as Result 0',
-		'sui client ptb \\',
-		'  --move-call 0x2::coin::balance_mut "<0x2::sui::SUI>" gas --assign bal \\',
-		'  --move-call 0x2::balance::split "<0x2::sui::SUI>" bal 1000 --assign part \\',
-		'  --move-call 0x2::coin::from_balance "<0x2::sui::SUI>" part --assign c \\',
-		'  --transfer-objects "[c]" @$ME --gas-budget 10000000',
-		'',
-		'# TypeScript: the same shape',
-		"# const [bal] = tx.moveCall({ target: '0x2::coin::balance_mut', typeArguments: [SUI], arguments: [tx.gas] });",
-		"# const [part] = tx.moveCall({ target: '0x2::balance::split', typeArguments: [SUI],",
-		'#   arguments: [bal, tx.pure.u64(1000)] });   // bal: the &mut from the line above',
-	].join('\n'), { size: 11.5, y: 2.72, h: 3.45, lang: 'SHELL' });
-	d.bar(s, 'Limits: 64 live references per command, 16 returned by one command, 256 returned in the transaction.', 6.4);
-}
-
-// 11 Stop 4: Move
+// 10 Stop 4: Move
 {
 	const s = d.slide({
 		eyebrow: 'STOP 4 OF 8 · MOVE',
@@ -329,54 +298,22 @@ d.cover({
 		subtitle: 'The ID leak verifier is off (SIP 73). The module that defines a type decides whether its objects can become another type.',
 		note: {
 			explain: 'In September the bytecode verifier insisted that every object be packed with a fresh UID, straight from object::new. So an object ID had one type for life: to move users from PositionV1 to PositionV2 you deleted the old object and made a new one at a new ID, and everything pointing at the old ID broke. Since 6 November that check is gone. A module can unpack its own object and pack the same UID into another of its own types: same ID, new type. Only the defining module can unpack a struct, so this is opt-in per package: Coin\'s module never hands out its UID, so a Coin stays a Coin. The runtime still forbids the dangerous things: no new UID out of nothing, no resurrecting a deleted ID, no sharing an existing owned object. Two smaller Move changes: public(package) constants on the 2024.alpha edition, and acquires is no longer a reserved word. One fact worth saying out loud: SIP 73, the proposal, is still an open pull request asking for feedback. The protocol shipped it anyway.',
-			show: `${SIP73}: the "Request for Feedback" section.`,
+			show: `${scan('object', WN.position)}: version 1 and version 2 of the same object. Then ${SIP73}, the "Request for Feedback" section.`,
 			ask: 'Who off-chain assumed an object ID never changes type?',
-			answer: 'Indexers, explorers, wallets and caches keyed by ID. Next slide: even the Sui CLI.',
-			next: 'The migration, on testnet.',
+			answer: 'Indexers, explorers, wallets and caches keyed by ID. Even the Sui CLI: its JSON output still said PositionV1 after our migration this morning, while GraphQL said PositionV2.',
+			next: 'Stop five: the framework.',
 			refs: `${PR(28265)} ; ${PR(28481)} ; ${SIP73} ; ${PR(27486)} ; ${PR(28480)}`,
 		},
 	});
 	stop(s, [
-		['Packing an object', 'id had to be a fresh UID from object::new', 'Any UID the module holds: unpack V1, pack V2, same ID', '140 · 6 Nov'],
-		["An ID's type", 'Fixed for life (only dynamic field children could change)', 'Can change, if its module allows it. Coin never will', '140 · 6 Nov'],
-		['The compiler', 'Reported ID leak errors', 'No longer does', 'CLI v1.84'],
-		['Constants', 'Private to their module', 'public(package) constants on the 2024.alpha edition', 'CLI v1.80'],
-	], { bar: 'SIP 73 is still an open proposal. Mainnet shipped it on 6 November. Off-chain code that caches type by ID is now wrong.' });
+		['Upgrading a struct', 'A new object at a new ID; links to the old ID broke', 'Repack the UID: PositionV1 becomes PositionV2, same ID', '140 · 6 Nov'],
+		['Who decides', 'The protocol: an ID kept its type for life', 'The module that defines the type. Coin never hands out its UID', '140 · 6 Nov'],
+		['Indexers and caches', 'Could key an object\'s type by its ID', 'Can be wrong: Sui CLI 1.85.1 still showed PositionV1', 'testnet · 9 Dec'],
+		['Safety rules', 'No UID from nothing, no deleted ID brought back', 'Unchanged: the runtime still enforces both', 'unchanged'],
+	], { bar: `On testnet today: ${shortId(WN.position)} was PositionV1 at version 1, PositionV2 at version 2. SIP 73 is still open.` });
 }
 
-// 12 Move code
-{
-	const s = d.slide({
-		tone: 'dark',
-		eyebrow: 'STOP 4 OF 8 · MOVE · MOVE/WHATS_NEW ON TESTNET',
-		title: 'PositionV1 → PositionV2, same ID',
-		subtitle: `Package ${shortId(WN.pkg)}, published on testnet this morning. 5 unit tests in move/whats_new.`,
-		note: {
-			explain: 'migrate takes a PositionV1, unpacks it, keeps the UID and packs a PositionV2 with it. Before 6 November the verifier refused this function at publish: id does not come from object::new. It also reads the time with clock::borrow, which is stop five. We published it on testnet and ran it: object 0x47db is a PositionV1 at version 1 and a PositionV2 at version 2. Same ID, new type. Then the catch SIP 73 warned about: the Sui CLI 1.85.1, asked for JSON output, lists version 2 of that object as PositionV1. GraphQL gets it right. If the official CLI caches the type by ID, check what your indexer does.',
-			show: `${scan('object', WN.position)}: the object's history, version 1 and version 2. Then run sui move test in move/whats_new.`,
-			ask: 'You need users\' positions to survive a struct change. In September, what would you have done?',
-			answer: 'A new object at a new ID, plus a mapping from old IDs to new ones, or a dynamic field wrapper. Now: one migrate function.',
-			next: 'Stop five: the framework.',
-			refs: `${scan('tx', WN.open)} ; ${scan('tx', WN.migrate)} ; move/whats_new/sources/position.move ; pnpm verify (section 9)`,
-		},
-	});
-	d.code(s, [
-		'public fun migrate(position: PositionV1): PositionV2 {',
-		'    let PositionV1 { id, amount } = position;           // keep the UID',
-		'    let migrated_ms = clock::borrow().timestamp_ms();   // no Clock input (142)',
-		'    let v2 = PositionV2 { id, amount, migrated_ms, fills: vector[] };',
-		'    emit(Migrated { position_id: v2.id.to_inner(), amount, migrated_ms });',
-		'    v2',
-		'}',
-		'// Before 140 the verifier refused this at publish: id did not come from object::new.',
-		'',
-		`// ${shortId(WN.position)}  version 1  PositionV1   open     ${short(WN.open)}`,
-		`// ${shortId(WN.position)}  version 2  PositionV2   migrate  ${short(WN.migrate)}`,
-		'// GraphQL reads version 2 as PositionV2. Sui CLI 1.85.1 --json still says PositionV1.',
-	].join('\n'), { size: 11.5, y: 2.72, h: 4.12, lang: 'MOVE' });
-}
-
-// 13 Stop 5: Framework
+// 11 Stop 5: Framework
 {
 	const s = d.slide({
 		eyebrow: 'STOP 5 OF 8 · FRAMEWORK',
@@ -399,7 +336,7 @@ d.cover({
 	], { bar: 'Published functions keep their signatures: call clock::borrow() in new code, do not drop a &Clock parameter in an upgrade.' });
 }
 
-// 14 Stop 6: Balances
+// 12 Stop 6: Balances
 {
 	const s = d.slide({
 		eyebrow: 'STOP 6 OF 8 · BALANCES',
@@ -422,14 +359,14 @@ d.cover({
 	], { bar: 'Unit tests changed with it: test_scenario tracks funds, and an unbacked withdrawal aborts (EUnbackedWithdrawal).' });
 }
 
-// 15 Stop 7: Gas
+// 13 Stop 7: Gas
 {
 	const s = d.slide({
 		eyebrow: 'STOP 7 OF 8 · GAS',
 		title: 'Gas: get more back, pay to publish',
-		subtitle: 'computation + storage - rebate is still the formula. What goes into it changed four times.',
+		subtitle: 'computation + storage - rebate is still the formula. What goes into it changed, on mainnet and testnet.',
 		note: {
-			explain: 'The formula you know still holds: you pay computation plus storage, minus the rebate for storage you free. Three inputs moved. On 9 October the non-refundable part of the storage fee fell from 1 percent to 0.01 percent: delete or shrink an object and you get 99.99 percent of its storage fee back. Our migration this morning freed 1,390,800 MIST of storage and kept 139 of it. On 23 October calling into a package got cheaper: every non-system package a transaction touches used to be charged the full per-byte read price on its whole size, which made a call into a 100 KB package cost about 1,500 gas units before any code ran; now it is 154 per KiB, about 1 percent. The pull request replayed one mainnet transaction: 1,702 gas units down to 137. On 4 December every publish and upgrade started paying at least 1 SUI, which is the next two slides. And constants are now priced by their size in memory, slightly more for code heavy with constants.',
+			explain: 'The formula you know still holds: you pay computation plus storage, minus the rebate for storage you free. Three inputs moved. On 9 October the non-refundable part of the storage fee fell from 1 percent to 0.01 percent: delete or shrink an object and you get 99.99 percent of its storage fee back. Our migration this morning freed 1,390,800 MIST of storage and kept 139 of it. On 23 October calling into a package got cheaper: every non-system package a transaction touches used to be charged the full per-byte read price on its whole size, which made a call into a 100 KB package cost about 1,500 gas units before any code ran; now it is 154 per KiB, about 1 percent. The pull request replayed one mainnet transaction: 1,702 gas units down to 137. On 4 December every publish and upgrade started paying at least 1 SUI, which is the next two slides. Testnet charged it first, from 26 November, so faucet SUI no longer stretches across many publishes.',
 			show: `${scan('tx', WN.migrate)}: storage rebate 1,390,661, non-refundable fee 139.`,
 			ask: 'Which of these lowers your users\' costs, and which raises yours?',
 			answer: 'Rebates and package calls lower everyone\'s; the publish charge raises the developer\'s, once per release.',
@@ -441,11 +378,11 @@ d.cover({
 		['Storage rebate', 'Free storage: 99% of its fee back, 1% kept', '99.99% back. Our migration: 139 MIST kept of 1,390,800', '138 · 9 Oct'],
 		['Calling a package', 'Full per-byte read price on its whole size', '154 per KiB, about 1%. One replay: 1,702 → 137 units', '139 · 23 Oct'],
 		['Publish, upgrade', 'Storage and computation only', '+ 1 SUI + 0.01 per module + 0.01 per dependency', '144 · 4 Dec'],
-		['Constants', 'LdConst priced by serialized bytes', 'Priced by size in memory: slightly more', '137 · 25 Sep'],
+		['Testnet publishing', 'Nearly free: faucet SUI went a long way', '1 SUI+ per publish there too: plan faucet SUI before class', 'testnet · 26 Nov'],
 	], { bar: 'Your gas charts moved three times: rebates up on 9 Oct, package calls down on 23 Oct, publishing up on 4 Dec.' });
 }
 
-// 16 The publish charge
+// 14 The publish charge
 {
 	const s = d.slide({
 		eyebrow: 'STOP 7 OF 8 · GAS · PR #28637',
@@ -469,7 +406,7 @@ d.cover({
 	d.bar(s, 'Mainnet, testnet and devnet all charge it. Mainnet since 4 December.', 6.2);
 }
 
-// 17 The two traps
+// 15 The two traps
 {
 	const s = d.slide({
 		eyebrow: 'STOP 7 OF 8 · GAS · FAILED TRANSACTIONS PAY',
@@ -491,7 +428,7 @@ d.cover({
 	);
 }
 
-// 18 Stop 8: Read
+// 16 Stop 8: Read
 {
 	const s = d.slide({
 		eyebrow: 'STOP 8 OF 8 · READ',
@@ -502,7 +439,7 @@ d.cover({
 			show: 'Run the curl from pnpm verify, section 8, live: the error message is the slide.',
 			ask: 'Where in your code does JSON-RPC still hide?',
 			answer: 'SuiClient or SuiJsonRpcClient imports, getJsonRpcFullnodeUrl, the old @mysten/dapp-kit (it only takes the JSON-RPC client), and any curl to fullnode.<network>.sui.io with a JSON-RPC body.',
-			next: 'All eight stops on one slide.',
+			next: 'What comes next: protocol 146.',
 			refs: `${RPC_MIGRATION} ; ${SDK3} ; ${PR(27907)} ; ${PR(27942)} ; ${PR(28410)} ; pnpm verify (section 8)`,
 		},
 	});
@@ -515,37 +452,7 @@ d.cover({
 	], { rowH: 0.62, size: 12.5, when: 'When' });
 }
 
-// 19 Recap
-{
-	const s = d.slide({
-		eyebrow: 'PART 3 · THE SUI NOW',
-		title: 'The Sui you knew, and the Sui now',
-		subtitle: 'Ten facts from September that are no longer true on mainnet.',
-		note: {
-			explain: 'Read the left column as "things you may have taught someone in September". Each is now false on mainnet. If you remember one slide from today, take a photo of this one.',
-			show: 'Ask the room to call out which row surprised them most.',
-			ask: 'Which row touches code you wrote this year?',
-			answer: 'Most rooms say JSON-RPC, then publish budgets, then &Clock parameters.',
-			next: 'What comes next, already on testnet.',
-			refs: 'pnpm verify, sections 7 to 9',
-		},
-	});
-	d.table(s, [
-		['You knew, 4 September', 'True now, 9 December', 'Since'],
-		['Six signature schemes for accounts', 'Seven: ML-DSA-65, post-quantum', '9 Dec'],
-		['Any validator proposes your transaction', 'You can name the proposers', '25 Sep'],
-		['A PTB cannot use a returned reference', 'It can: 64 live per command', '6 Nov'],
-		['An object ID keeps its type for life', 'Its module can change the type', '6 Nov'],
-		['To read the time, take &Clock', 'clock::borrow()', '20 Nov'],
-		['Only the owner spends an address balance', 'Allowances', '9 Oct'],
-		['Freeing storage refunds 99%', '99.99%', '9 Oct'],
-		['Calling a package pays to read all of it', 'About 1% of that', '23 Oct'],
-		['Publishing costs storage and computation', '+ 1 SUI + 0.01 per module and dependency', '4 Dec'],
-		['Read the chain with JSON-RPC', 'gRPC and GraphQL', '21 Oct'],
-	], { widths: [5.1, 5.0, 1.45], rowH: 0.37, headH: 0.4, size: 13, y: 2.62 });
-}
-
-// 20 Next
+// 17 Next
 {
 	const s = d.slide({
 		eyebrow: 'PART 3 · WHAT COMES NEXT · TESTNET-V1.86.0',
@@ -571,7 +478,7 @@ d.cover({
 	d.bar(s, 'Still devnet only: transactions that expire by timestamp, and VDFs. Testnet goes 144 → 146.', 6.42);
 }
 
-// 21 Protocol Watch
+// 18 Protocol Watch
 {
 	const s = d.slide({
 		eyebrow: 'PART 4 · THE BUILD',
@@ -596,7 +503,7 @@ d.cover({
 	], 8.7, 2.85, 3.75, { size: 15.5, step: 0.72 });
 }
 
-// 22 Hands on
+// 19 Hands on
 {
 	const s = d.slide({
 		eyebrow: 'PART 4 · HANDS ON',
@@ -620,7 +527,7 @@ d.cover({
 	], { y: 2.95, h: 3.3, bodySize: 14.5 });
 }
 
-// 23 Two questions
+// 20 Two questions
 {
 	const s = d.slide({
 		eyebrow: 'TWO QUESTIONS YOU WILL GET',
@@ -642,7 +549,7 @@ d.cover({
 	);
 }
 
-// 24 The line
+// 21 The line
 d.statement({
 	eyebrow: 'THE LINE',
 	line1: 'You learned Sui on 135. Mainnet runs 145.',
@@ -653,23 +560,74 @@ d.statement({
 		show: 'Leave it up for a beat.',
 		ask: 'What version did you learn Sui on?',
 		answer: 'Nobody knows, which is the point. From today: check protocolConfigs.',
-		next: 'Take home.',
+		next: 'Twelve tips to take home, then the quiz.',
 	},
 });
 
-// 25 Take home
+
+// 22 Twelve tips, 1 to 6
+{
+	const s = d.slide({
+		eyebrow: 'TAKE HOME · TIPS 1 TO 6 · MONEY AND DEPLOYS',
+		title: 'Twelve tips since 4 September',
+		subtitle: 'The ones that cost or save you money. Every date is when it reached the network, read from its config.',
+		note: {
+			explain: 'This is what to remember, and it is what the quiz asks. One: publishing costs at least 1 SUI, plus 0.01 per module and per dependency, on testnet since 26 November and on mainnet since 4 December. Two: a budget below the charge signs, runs out of gas and loses the whole budget, and a PTB that fails before its Publish still pays the charge. Three: allowances are live, testnet since 16 September and mainnet since 9 October: an app can spend from your address balance within a cap, a limit per month or other period, and an expiry, and you can revoke it. Four: storage is now almost a pure deposit: since 9 October deleting an object returns 99.99 percent of its storage fee. Five: since 23 October calling into a package costs about 1 percent of the old read price, so big packages are no longer penalised on every call. Six: since the 1.85 release, validators keep one pending transaction per gas coin and refuse the cheaper one with OwnedObjectConflict; give each transaction its own coin or pay gas from the address balance.',
+			show: 'Read each card out loud. Ask the room to photograph both tip slides: the quiz is next.',
+			ask: 'Which of these six would have saved you money this year?',
+			answer: 'Usually one or two: hard-coded publish budgets, or objects never deleted.',
+			next: 'Tips seven to twelve.',
+			refs: `${PR(28637)} ; ${PR(27528)} ; ${PR(28233)} ; ${PR(28224)} ; ${PR(28519)} ; pnpm verify (section 7)`,
+		},
+	});
+	d.grid(s, [
+		{ title: 'Publishing: 1 SUI+', body: 'Testnet since 26 Nov, mainnet since 4 Dec. Plus 0.01 per module and dependency. Get faucet SUI first.' },
+		{ title: 'Low budget: all lost', body: 'Below the charge, a publish signs, runs out of gas and keeps your budget. A failed PTB still pays.' },
+		{ title: 'Allowances are live', body: 'Testnet 16 Sep, mainnet 9 Oct. Let an app spend from your balance with a cap, a monthly limit, an expiry.' },
+		{ title: 'Storage refunds 99.99%', body: 'Since 9 Oct, deleting an object returns 99.99% of its storage fee, not 99%. Clean up old objects.' },
+		{ title: 'Package calls: ~1%', body: 'Since 23 Oct, calling a package costs about 1% of the old read price. Big apps are no longer penalised.' },
+		{ title: 'One gas coin per tx', body: 'Since 1.85 (2 Dec), two pending txs on one coin: the cheaper is refused. Pay gas from the address balance.' },
+	], { y: 2.6, h: 1.95, bodySize: 14 });
+}
+
+// 23 Twelve tips, 7 to 12
+{
+	const s = d.slide({
+		eyebrow: 'TAKE HOME · TIPS 7 TO 12 · BUILDING AND READING',
+		title: 'Twelve tips since 4 September',
+		subtitle: 'The ones that change how you build and read. Then the quiz.',
+		note: {
+			explain: 'Seven: since 6 November a PTB can call functions that return references, like balance_mut, and pass the reference on, so you write and publish fewer wrapper functions. Eight: since 6 November a module can turn its object into another of its types and keep the ID, so migrations keep links working; tools that cache the type by ID can be wrong, and the Sui CLI was this morning. Nine: since 20 November clock::borrow() reads the time without a Clock parameter, so an upgrade can add a time rule without changing a function signature. Ten: JSON-RPC is gone: public full nodes refuse it on all three networks, and @mysten/sui 3.0 on 19 November dropped the client; use gRPC or GraphQL. Eleven: post-quantum ML-DSA-65 accounts went live on mainnet at 00:05 UTC today, 25 hours after the release, while the press still said Q1 2027; it is opt-in and you keep your address. Twelve: testnet usually gets a change first, the publish charge 8 days and PTB references 7 days before mainnet, and 146 is already released for it.',
+			show: 'Leave it up while the room opens the quiz on their phones.',
+			ask: 'Which tip will you act on first?',
+			answer: 'Take two answers, then start the quiz.',
+			next: 'The quiz.',
+			refs: `${PR(28291)} ; ${PR(28265)} ; ${PR(28241)} ; ${RPC_MIGRATION} ; ${PR(28830)} ; ${REL('testnet-v1.86.0')}`,
+		},
+	});
+	d.grid(s, [
+		{ title: 'PTBs pass references', body: 'Since 6 Nov, call balance_mut-style functions straight from a PTB. Fewer wrapper functions to publish.' },
+		{ title: 'Same ID, new type', body: 'Since 6 Nov, migrate V1 to V2 and keep the object ID. Tools that cache type by ID can be wrong.' },
+		{ title: 'Time, no Clock input', body: 'Since 20 Nov, clock::borrow(). Add time rules in an upgrade without changing signatures.' },
+		{ title: 'JSON-RPC is gone', body: 'Public full nodes refuse it on all three networks. @mysten/sui 3.0 dropped it. Use gRPC or GraphQL.' },
+		{ title: 'Post-quantum is live', body: 'Mainnet since 00:05 UTC today, 25 hours after release. Opt-in: add a key as an alias, keep your address.' },
+		{ title: 'Watch testnet first', body: 'Testnet got the publish charge 8 days and PTB references 7 days before mainnet. 146 is next.' },
+	], { y: 2.6, h: 1.95, bodySize: 14, start: 7 });
+}
+
+// 24 The quiz
 d.statement({
-	eyebrow: 'TAKE HOME',
-	line1: 'What you know about Sui has a version number.',
-	line2: '135 in September. 145 today.\n146 is already out for testnet.',
-	body: `Re-check your code at the eight stops, run pnpm verify before class demos, and let a daily job turn the next upgrade into a pull request. Code, examples and the workflow: ${REPO.replace('https://', '')}.`,
+	eyebrow: 'THE QUIZ',
+	line1: 'Twelve tips. Now prove it.',
+	line2: 'Phones out.\nFast right answers win.',
+	body: 'Every question is one of the twelve tips: what changed since 4 September, and when it reached the network.',
 	note: {
-		explain: 'Close on the habit. The numbers on these slides will be out of date within weeks; the habit of reading what each network runs will not.',
-		show: 'Leave the repo and the live page on screen for questions.',
-		ask: 'What will you check in your own project tonight?',
-		answer: 'JSON-RPC, publish budgets, and whether anyone watches testnet.',
-		next: 'Questions.',
-		refs: `${REPO} ; ${LIVE}`,
+		explain: 'End the class on the quiz. Every question comes from the twelve tips and the eight stops; the questions, answers and the line to read after each reveal are in teaching/day2-quiz.md. Read the explanation out after each answer: it is the tip again.',
+		show: 'Put the quiz on the projector and leave the two tip slides one click back in case someone asks.',
+		ask: 'Before you start: who thinks they will get every one right?',
+		answer: 'Nobody, usually. Start the quiz.',
+		next: 'Winners, then questions.',
+		refs: 'teaching/day2-quiz.md',
 	},
 });
 
@@ -680,22 +638,24 @@ The Sui you know, and what changed since 4 September 2026, when mainnet ran prot
 ## Before class
 
 - Run \`pnpm verify\` from the repo on the morning of class. All 49 lines should end in PASS. A current-version line can fail if a network moved since 9 December; that is news, not a bug. Sections 7 to 9 check every since-September fact in the deck.
-- Open ${LIVE}. The cards should read mainnet 145, testnet 144 (or 146 if it moved), devnet 146. If testnet moved to 146, slide 20 becomes "it landed": say so.
-- Open ${REPO}/pull/${WATCH_PR} and merge it live on slide 21. Close #11, #12 and #13 as superseded. If the workflow opened a newer one overnight, merge that instead.
-- Have a funded testnet address in the Sui CLI for the reference PTB on slide 10 (\`--dry-run\` spends nothing).
-- Open ${scan('object', WN.position)} for slide 12.
+- Open ${LIVE}. The cards should read mainnet 145, testnet 144 (or 146 if it moved), devnet 146. If testnet moved to 146, slide 17 becomes "it landed": say so.
+- Open ${REPO}/pull/${WATCH_PR} and merge it live on slide 18. Close #11, #12 and #13 as superseded. If the workflow opened a newer one overnight, merge that instead.
+- Have a funded testnet address in the Sui CLI for the reference PTB on slide 9 (\`--dry-run\` spends nothing).
+- Open ${scan('object', WN.position)} for slide 10.
+- The closing quiz (slide 24): build it from teaching/day2-quiz.md, 17 questions covering all twelve tips, with answers and a line to read after each.
 - Students need a laptop with Node 22+, pnpm and the Sui CLI. A funded testnet address only for step 4 of the hands-on.
 
-## Run of show (about two hours ten minutes)
+## Run of show (about two hours twenty minutes)
 
 | Slides | Minutes | What happens |
 |---|---|---|
 | 1 to 5 | 15 | Three months: the timeline, the numbers, this morning, how a release becomes the rules |
-| 6 to 12 | 35 | The map; sign, submit, PTB (live reference PTB), Move (the migration on testnet) |
-| 13 to 18 | 30 | Framework, balances, gas and the publish charge, reading the chain |
-| 19 to 20 | 10 | The recap, what comes next with 146 |
-| 21 to 22 | 30 | Protocol Watch, hands on |
-| 23 to 25 | 10 | Two questions, the line, take home, questions |
+| 6 to 10 | 30 | The map; sign, submit, PTB (live reference PTB), Move (the migration on testnet) |
+| 11 to 16 | 30 | Framework, balances, gas and the publish charge, reading the chain |
+| 17 | 5 | What comes next with 146 |
+| 18 to 19 | 30 | Protocol Watch, hands on |
+| 20 to 23 | 15 | Two questions, the line, the twelve tips |
+| 24 | 15 | The quiz, winners, questions |
 
 ## Testnet runs used in class
 
