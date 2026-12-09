@@ -1,0 +1,12 @@
+[package]
+name = "whats_new"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+
+[warnings]
+unused_variable = "deny"
+
+[lints]
+public_entry = "deny"
