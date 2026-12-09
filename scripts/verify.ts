@@ -40,9 +40,12 @@ for (const n of NETWORKS) {
 }
 
 // 3
+// Looks for the step anywhere in the history, not as the last one, so the check still passes after
+// mainnet's next upgrade (mainnet-v1.85.3 carries 145).
 const history = await fetchHistory('mainnet', 1);
-const tail = history.slice(-2).map((h) => h.version);
-check(JSON.stringify(tail) === '[142,144]', 'mainnet went from 142 straight to 144', `${tail.join(' -> ')} at ${history[history.length - 1]?.startedAt}`);
+const at144 = history.findIndex((h) => h.version === 144);
+const step = at144 > 0 ? [history[at144 - 1].version, 144] : [];
+check(JSON.stringify(step) === '[142,144]', 'mainnet went from 142 straight to 144', `${step.join(' -> ')} at ${history[at144]?.startedAt}; now ${history[history.length - 1]?.version}`);
 check((await fetchConfig('mainnet', 143)) === null, 'mainnet has no config for 143 (never ran it)');
 const m142 = await fetchConfig('mainnet', 142);
 check(m142?.flags.package_publish_charge === false, 'mainnet 142 had the charge off');
