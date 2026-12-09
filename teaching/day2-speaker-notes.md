@@ -1,492 +1,282 @@
 # Day 2 Speaker Notes: What's New on Sui
 
-The Sui you know, and what changed since 4 September 2026, when mainnet ran protocol 135. SuiHub Lagos. Deck: teaching/Day2_Whats_New_on_Sui.pptx (24 slides, rebuilt with `pnpm slides`). Demo: https://day2-protocol-watch.vercel.app. Repo: https://github.com/Nuel-osas/day2-protocol-watch.
+Four months of Sui (August to December 2026) in plain words, for students who do not know Move yet. SuiHub Lagos. Deck: teaching/Day2_Whats_New_on_Sui.pptx (13 slides, rebuilt with `pnpm slides`). Demo: https://day2-protocol-watch.vercel.app. Repo: https://github.com/Nuel-osas/day2-protocol-watch. Quiz: teaching/day2-quiz.md.
 
 ## Before class
 
-- Run `pnpm verify` from the repo on the morning of class. All 49 lines should end in PASS. A current-version line can fail if a network moved since 9 December; that is news, not a bug. Sections 7 to 9 check every since-September fact in the deck.
-- Open https://day2-protocol-watch.vercel.app. The cards should read mainnet 145, testnet 144 (or 146 if it moved), devnet 146. If testnet moved to 146, slide 17 becomes "it landed": say so.
-- Open https://github.com/Nuel-osas/day2-protocol-watch/pull/17 and merge it live on slide 18. Close #11, #12 and #13 as superseded. If the workflow opened a newer one overnight, merge that instead.
-- Have a funded testnet address in the Sui CLI for the reference PTB on slide 9 (`--dry-run` spends nothing).
-- Open https://suiscan.xyz/testnet/object/0x47db6eaa586a50d5533430fd89da0f96afc994424747e5cad2f51da9870ffd4a for slide 10.
-- The closing quiz (slide 24): build it from teaching/day2-quiz.md, 17 questions covering all twelve tips, with answers and a line to read after each.
-- Students need a laptop with Node 22+, pnpm and the Sui CLI. A funded testnet address only for step 4 of the hands-on.
+- Run `pnpm verify` from the repo. Every line should end in PASS. A current-version line can fail if a network moved since 9 December; that is news, not a bug.
+- Open https://day2-protocol-watch.vercel.app. The cards should read mainnet 145, testnet 144 (or 146 if it moved), devnet 146. If testnet moved, say so on slide 11.
+- Open https://suiscan.xyz/testnet/object/0x47db6eaa586a50d5533430fd89da0f96afc994424747e5cad2f51da9870ffd4a and https://suiscan.xyz/testnet/tx/HZm7VxTC7odV228oVTDLwTqmyyKwQCJpLHBQBKQ8WH11 for slide 9.
+- Build the quiz from teaching/day2-quiz.md and have it ready for slide 13.
 
-## Run of show (about two hours twenty minutes)
+## Run of show (about ninety minutes)
 
 | Slides | Minutes | What happens |
 |---|---|---|
-| 1 to 5 | 15 | Three months: the timeline, the numbers, this morning, how a release becomes the rules |
-| 6 to 10 | 30 | The map; sign, submit, PTB (live reference PTB), Move (the migration on testnet) |
-| 11 to 16 | 30 | Framework, balances, gas and the publish charge, reading the chain |
-| 17 | 5 | What comes next with 146 |
-| 18 to 19 | 30 | Protocol Watch, hands on |
-| 20 to 23 | 15 | Two questions, the line, the twelve tips |
-| 24 | 15 | The quiz, winners, questions |
+| 1 to 3 | 15 | Four months on one page, how Sui changes |
+| 4 to 5 | 15 | The big announcements |
+| 6 to 7 | 15 | What costs more (the 1 SUI publish charge), what got cheaper |
+| 8 to 10 | 20 | Wallets and money, building got easier, the old way to read Sui is gone |
+| 11 to 12 | 10 | What comes next, twelve things to remember |
+| 13 | 15 | The quiz, winners, questions |
 
 ## Testnet runs used in class
 
-- whats_new publish, 9 Dec: BK6X6BuGofhqYYyLg8CTdgkGiFgpAzhALZwAgdKz7vML (computation_cost 1.031 SUI = 1.03 charge + 0.001)
-- PositionV1 opened: FpkCqMT6kvp8geLUy9rekVD5WBWEf6D9id3Lij35gMP1 ; migrated to PositionV2 at the same id: F5L2DsDjdndX2DvQTxNT81cPWfgBTiWMisuS3nSEBDGh (storage rebate 1,390,661 MIST, non-refundable 139)
-- A reference passed between PTB commands: HZm7VxTC7odV228oVTDLwTqmyyKwQCJpLHBQBKQ8WH11
-- upgrade_kit, 4 Dec: publish EHfTHBHp3jSLUDdnTRAsTmKNZF75oiFDsuqYFt7WxjFj ; 0.5 SUI budget lost EQjURyCBpZXjTQ8hfxqayNwbwgyZ73dQPCjfkiY4XrhJ ; abort before the Publish, charge paid ERF7B94a5fw6Nq49BbvpGjH9vU9pCxYoLijoZB6oDYSZ
+- Publish, 4 Dec: EHfTHBHp3jSLUDdnTRAsTmKNZF75oiFDsuqYFt7WxjFj (1.04 SUI charge inside computation_cost 1.041) ; 0.5 SUI budget lost: EQjURyCBpZXjTQ8hfxqayNwbwgyZ73dQPCjfkiY4XrhJ ; charge paid with nothing published: ERF7B94a5fw6Nq49BbvpGjH9vU9pCxYoLijoZB6oDYSZ
+- Same ID, new type, 9 Dec: object 0x47db6eaa586a50d5533430fd89da0f96afc994424747e5cad2f51da9870ffd4a, migrated in F5L2DsDjdndX2DvQTxNT81cPWfgBTiWMisuS3nSEBDGh (storage rebate 1,390,661 MIST, kept 139)
+- One step handing a balance to the next, 9 Dec: HZm7VxTC7odV228oVTDLwTqmyyKwQCJpLHBQBKQ8WH11
 
 ## Sources
 
-- Mainnet protocol history and configs: Sui GraphQL epochs and protocolConfigs, 135 against 145, read on 9 Dec 2026 (`pnpm verify`, section 7; `pnpm watch --at mainnet=135`).
-- Release notes: mainnet-v1.78.1 (135) to mainnet-v1.85.3 (145), and testnet-v1.86.0 (146): https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.79.1 and the same path for each tag.
-- Pull requests, by stop. Sign: https://github.com/MystenLabs/sui/pull/28830 https://github.com/MystenLabs/sui/pull/28829 https://github.com/MystenLabs/sui/pull/28460 https://github.com/MystenLabs/sui/pull/28230. Submit: https://github.com/MystenLabs/sui/pull/27454 https://github.com/MystenLabs/sui/pull/28726 https://github.com/MystenLabs/sui/pull/28519 https://github.com/MystenLabs/sui/pull/26886 https://github.com/MystenLabs/sui/pull/28136. PTB: https://github.com/MystenLabs/sui/pull/28291 https://github.com/MystenLabs/sui/pull/27451 https://github.com/MystenLabs/sui/pull/27938 https://github.com/MystenLabs/sui/pull/27351. Move: https://github.com/MystenLabs/sui/pull/28265 https://github.com/MystenLabs/sui/pull/28481 https://github.com/MystenLabs/sui/pull/27486 https://github.com/MystenLabs/sui/pull/28480, and SIP 73 https://github.com/sui-foundation/sips/pull/73 (still open on 9 Dec). Framework: https://github.com/MystenLabs/sui/pull/28241 https://github.com/MystenLabs/sui/pull/28418 https://github.com/MystenLabs/sui/pull/27829 https://github.com/MystenLabs/sui/pull/27528. Balances: https://github.com/MystenLabs/sui/pull/28290 https://github.com/MystenLabs/sui/pull/28562 https://github.com/MystenLabs/sui/pull/28213 https://github.com/MystenLabs/sui/pull/28048. Gas: https://github.com/MystenLabs/sui/pull/28223 https://github.com/MystenLabs/sui/pull/28233 https://github.com/MystenLabs/sui/pull/28224 https://github.com/MystenLabs/sui/pull/28637 https://github.com/MystenLabs/sui/pull/27930. Read: https://github.com/MystenLabs/sui/pull/27907 https://github.com/MystenLabs/sui/pull/27942 https://github.com/MystenLabs/sui/pull/28410.
-- JSON-RPC: https://docs.sui.io/develop/accessing-data/json-rpc-migration (shutoff on Foundation mainnet full nodes the week of 27 July 2026; code removal mid-October) and the public full nodes' own answer, checked on 9 Dec. @mysten/sui 3.0.0 on npm, 19 Nov 2026; https://sdk.mystenlabs.com/sui/migrations/sui-3.0.
-- Articles on slide 4, read 9 Dec: Crypto Briefing https://cryptobriefing.com/sui-quantum-safe-post-quantum-signatures/ ; TokenPost https://www.tokenpost.com/news/technology/67933 ; Phemex https://phemex.com/news/article/sui-postquantum-signatures-coded-for-mainnet-activation-in-protocol-version-145-105829 ; Coin Insider https://www.coininsider.org/news/sui-testnet-post-quantum-account-signatures-mainnet/ ; The Weekly Sui TLDR #102 https://suitldr.substack.com/p/the-weekly-sui-tldr-102.
+- Post-quantum: roadmap 6 Aug https://www.sui.io/blog/making-sui-quantum-ready ; schemes 18 Aug https://www.sui.io/blog/suis-post-quantum-signature-schemes ; live on mainnet 9 Dec https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.3 (the blog and TLDR #102 still said Q1 2027)
+- Daya, 17 Sep: https://www.sui.io/blog/daya-partners-with-sui-for-gasless-stablecoin-payments-in-africa
+- Live updates (GraphQL subscriptions), 21 Sep: https://www.sui.io/blog/graphql-on-sui-now-supports-real-time-subscriptions
+- DeepBook App: alpha 24 Sep https://www.sui.io/blog/deepbook-app-is-live-onchain-power-for-serious-traders ; beta 24 Nov https://deepbook.xyz/blog/deepbook-app-beta/
+- Sui Dollar on Bullish and Kraken, 5 Oct: https://cryptobriefing.com/bullish-lists-sui-dollar-usdsui-stablecoin/ ; GCash, 8 Dec: https://www.sui.io/blog/sui-x-gcash
+- 40.6M TPS, 7 Oct: https://www.sui.io/blog/sui-sets-record-for-highest-verified-throughput-settled-to-a-blockchain ; Walrus Console, 7 Oct: https://www.walrus.xyz/blog/introducing-walrus-console ; agents: https://www.sui.io/blog/give-agents-authority-keep-control ; Sui Evals: https://suievals.com/
+- Circle CCTP V2 on Sui, 8 Oct: https://suitldr.substack.com/p/the-weekly-sui-tldr-094
+- Slush fees in stablecoins, 14 Oct: https://cryptobriefing.com/slush-wallet-stablecoin-network-fees-sui/
+- Private payments plan, 18 Sep: https://www.sui.io/blog/building-foundation-for-confidential-finance
+- Hashi live, 19 Nov: https://www.sui.io/blog/hashi-mainnet-is-live ; https://www.theblock.co/news/defi/2026-11-19-bitcoin-finance-protocol-hashi-goes-live-on-sui-mainnet-443608
+- @mysten/sui 3.0.0, 19 Nov: https://www.npmjs.com/package/@mysten/sui
+- Samsung Wallet USDC on Sui, announced 8 Oct, live in the US 23 Nov: https://cryptobriefing.com/samsung-wallet-usdc-sui-galaxy-devices-2/ ; https://suitldr.substack.com/p/the-weekly-sui-tldr-101
+- Suiet wallet services ended after 14 Nov: https://suiet.app/
+- Not used because they could not be confirmed: $10M of hBTC on Suilend on day one; "20 billion transactions" (mainnet GraphQL showed about 7.0 billion on 9 Dec); Sui Threat Intelligence being live.
+- Protocol facts: Sui GraphQL protocol configs and epochs, read on 9 Dec 2026 (`pnpm verify`, sections 7 to 9). Release notes https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.79.1 to https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.3 and https://github.com/MystenLabs/sui/releases/tag/testnet-v1.86.0.
+- Pull requests: publish charge https://github.com/MystenLabs/sui/pull/28637 ; storage rebate https://github.com/MystenLabs/sui/pull/28233 ; package reads https://github.com/MystenLabs/sui/pull/28224 ; allowances https://github.com/MystenLabs/sui/pull/27528 ; post-quantum on mainnet https://github.com/MystenLabs/sui/pull/28830 ; one pending transaction per gas coin https://github.com/MystenLabs/sui/pull/28519 ; references in PTBs https://github.com/MystenLabs/sui/pull/28291 ; ID leak verifier off https://github.com/MystenLabs/sui/pull/28265 ; clock::borrow https://github.com/MystenLabs/sui/pull/28241 ; JSON-RPC removed from the full node https://github.com/MystenLabs/sui/pull/27907.
+- JSON-RPC: https://docs.sui.io/develop/accessing-data/json-rpc-migration, and the public full nodes' own answer, checked on 9 Dec.
 
 
-## 01. what's new on sui: The Sui you know, and what changed since 4 September
+## 01. what's new on sui: Four months of Sui, in plain words
 
 EXPLAIN
-Today is a briefing on what changed. Most of you learned Sui on a version of the protocol that no longer runs. On 4 September mainnet ran protocol 135. At 00:05 UTC this morning it moved to 145. In between there were nine upgrades and 66 changes to the rules, three upgrades of the Sui framework, and a major version of the TypeScript SDK. Some of what you know is still true. Some of it is now wrong, and some of what was impossible is now one line of code. We walk one transaction through every stop it makes, and at each stop we put what you knew next to what is true today.
+Today is a catch-up on Sui. A lot happened in four months: big partnerships, new products, and nine upgrades to the network itself. You do not need to know Move to follow this class. For every change we answer three questions: what is it, when did it happen, and why should you care. At the end there is a quiz on the tips, so pay attention.
 
 SHOW / DO
-Open https://day2-protocol-watch.vercel.app on the projector. Point at the mainnet card: 145.
+Open https://day2-protocol-watch.vercel.app on the projector: the mainnet card says protocol 145.
 
 ASK THE ROOM
-Who has a Sui project they last touched before October?
+Who has built something on Sui before, even a small test?
 
 EXPECTED ANSWER
-Most hands. By the end you will know which parts of it to re-check.
+Some hands. Everything today affects what you build next, whether you have built before or not.
 
 TRANSITION
-The three months, upgrade by upgrade.
+The four months on one page.
 
 REFERENCES
 https://day2-protocol-watch.vercel.app ; https://github.com/Nuel-osas/day2-protocol-watch
 
-## 02. 4 September to 9 December
+## 02. Four months on one page
 
 EXPLAIN
-Read it top to bottom. 4 September, mainnet runs 135, which came in on 28 August. Address balances, address aliases, passkeys and party objects were already live then: that is the Sui you know. Then an upgrade about every eleven days. 136 on 11 September: rules for TxContext in PTB calls. 138 on 9 October: allowances, and deleting an object now refunds 99.99 percent of its storage fee instead of 99. 140 on 6 November is the big one for Move developers: references between PTB commands, the ID leak verifier switched off, and native bulk vector operations. 142 on 20 November: clock::borrow and derived_object::release. 144 on 4 December: every publish costs at least 1 SUI. And 145, this morning: post-quantum accounts. 143 never ran on mainnet: it went from 142 straight to 144.
+Four months in one table. Some rows are announcements from Sui, Mysten Labs and partners; others are upgrades to the network itself, which arrive every few weeks. Two dates to know: Samsung announced USDC on Sui on 8 October and it went live in the US on 23 November; Hashi had validators registering in October and launched publicly on 19 November. We take each row in turn: the announcements on slides 4 and 5, then what costs more, what got cheaper, what changed for wallets, for building, and for reading the chain.
 
 SHOW / DO
-https://day2-protocol-watch.vercel.app, section 02, mainnet: the same steps, each one clickable.
+Read the table top to bottom. Stop on the rows the room reacts to.
 
 ASK THE ROOM
-Which row would break code you have already shipped?
+Which of these did you already hear about?
 
 EXPECTED ANSWER
-Usually 144, the publish charge, for deploy scripts; and the JSON-RPC removal, which is not on this table because it is not a protocol change. We get to it at the last stop.
+Usually Samsung and Hashi, from the news. Almost nobody knows the publish charge or the JSON-RPC switch-off until it breaks their code.
 
 TRANSITION
-The same three months, in numbers.
+How Sui changes, in four steps.
 
 REFERENCES
-https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.79.1 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.80.1 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.81.1 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.82.3 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.83.1 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.84.1 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.2 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.3 ; pnpm verify (section 7)
+https://www.sui.io/blog/suis-post-quantum-signature-schemes ; https://www.sui.io/blog/daya-partners-with-sui-for-gasless-stablecoin-payments-in-africa ; https://www.sui.io/blog/graphql-on-sui-now-supports-real-time-subscriptions ; https://www.sui.io/blog/sui-sets-record-for-highest-verified-throughput-settled-to-a-blockchain ; https://suitldr.substack.com/p/the-weekly-sui-tldr-094 ; https://cryptobriefing.com/slush-wallet-stablecoin-network-fees-sui/ ; https://www.sui.io/blog/hashi-mainnet-is-live ; https://cryptobriefing.com/samsung-wallet-usdc-sui-galaxy-devices-2/ ; https://docs.sui.io/develop/accessing-data/json-rpc-migration ; pnpm verify (section 7)
 
-## 03. Three months, in numbers
+## 03. Sui upgrades itself every few weeks
 
 EXPLAIN
-Nine upgrades in 96 days. 66 keys in the protocol config differ between 135 and 145: switched on, set, or changed. The framework was upgraded three times: 0x2, the Sui framework, went from version 59 to 62, on 25 September, 6 November and 20 November; 0x1, the Move standard library, from 25 to 26 on 6 November. One new signature scheme. The public full nodes on all three networks now answer JSON-RPC with "Method not found", and the full node software lost JSON-RPC altogether in release 1.82 on 21 October. And @mysten/sui 3.0, on 19 November, removed the JSON-RPC client: SuiJsonRpcClient throws.
+Sui is not one app you update. The rules of the network are numbered: the protocol version. On 4 September mainnet ran version 135; since this morning it runs 145. Here is how a change arrives. Testnet, the practice network, usually gets it first, about one or two weeks earlier. Then validators, the computers that run Sui, install new software: when validators holding five sixths of the stake are ready, the network switches. Everyone switches at the same moment, at the daily epoch change, about 00:05 UTC, which is 1:05 in the morning in Lagos. You cannot stay on the old rules. So the only question for you is whether you know what changed. That is what Protocol Watch, the app we built for this class, shows you.
 
 SHOW / DO
-Run pnpm watch --at mainnet=135, then pnpm watch: the report lists all 66.
+https://day2-protocol-watch.vercel.app: the three network cards, then the list of upgrades for mainnet.
 
 ASK THE ROOM
-Which of these six would you have noticed if your app kept running?
+If Sui changes a rule tonight, do you need to update your app to get it?
 
 EXPECTED ANSWER
-Probably none until something failed: the JSON-RPC one fails loudly, the others change behaviour quietly.
+No. The network switches for everyone. You only update your app if the change breaks something you do.
 
 TRANSITION
-This morning: the newest one, and how the news got it wrong.
+The big announcements.
 
 REFERENCES
-pnpm watch ; pnpm verify (sections 7 and 8) ; https://docs.sui.io/develop/accessing-data/json-rpc-migration ; https://sdk.mystenlabs.com/sui/migrations/sui-3.0 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.82.3
+https://day2-protocol-watch.vercel.app ; pnpm verify (section 7)
 
-## 04. The headline said 2027. The config said 145.
+## 04. Money and payments
 
 EXPLAIN
-Left: what people read last week. Crypto Briefing and TokenPost on 3 December, Coin Insider on the 7th, the Weekly Sui TLDR on the 8th: Q1 2027, the coming months, no activation date. Right: what the code said. Pull request 28830, merged on the 3rd at 19:57 UTC, switches ML-DSA-65 on for mainnet in protocol 145. Pull request 28836, the same night, moved every other change to 146 so 145 could ship alone. mainnet-v1.85.3 went up on 7 December at 23:21. At 00:05 UTC today, epoch 1336, mainnet moved to 145 and mldsa65_auth is true. The roadmap was not wrong to aim at Q1; the lesson is where you look for the day a change reaches you. Every change in this class was in a protocol config before it was in an article.
+Six money stories. Samsung Wallet: announced 8 October, live in the US since 23 November: about 82 million Galaxy phones can send USDC on Sui to each other with no fee and without holding SUI. Daya, a payments company licensed in Nigeria, went live on Sui on 17 September for gasless stablecoin payments across borders, with South Africa, Ghana and Kenya planned: this one is from home. Hashi launched on 19 November: Bitcoin stays on the Bitcoin network, Sui validators secure it, and hBTC, one for one, can be lent and borrowed on Sui; over 1,000 BTC came in during the first week. Circle CCTP V2, from 8 October: real USDC moves between Sui and 29 other chains, burned on one and minted on the other, no wrapped copies. Sui Dollar, USDsui, Sui's own dollar issued by Stripe's Bridge, was listed on Bullish and Kraken on 5 October and in GCash in the Philippines on 8 December, so workers abroad can send it home. And Slush wallet, from 14 October: pay network fees in stablecoins, so a new user does not need SUI to start.
 
 SHOW / DO
-https://github.com/MystenLabs/sui/pull/28830: the diff is two lines in the 145 block of sui-protocol-config.
+Open the Samsung and Daya posts (links in the sources).
 
 ASK THE ROOM
-If you ran a wallet, which side would you plan from?
+Which of these could you build on in Lagos next month?
 
 EXPECTED ANSWER
-The right, checked every day. Plan from the release notes, confirm from the config.
+Daya-style payments and USDsui remittances: gasless stablecoin transfers are live today.
 
 TRANSITION
-How a release becomes the rules.
+Builders, AI and records.
 
 REFERENCES
-https://cryptobriefing.com/sui-quantum-safe-post-quantum-signatures/ ; https://www.tokenpost.com/news/technology/67933 ; https://www.coininsider.org/news/sui-testnet-post-quantum-account-signatures-mainnet/ ; https://suitldr.substack.com/p/the-weekly-sui-tldr-102 ; https://phemex.com/news/article/sui-postquantum-signatures-coded-for-mainnet-activation-in-protocol-version-145-105829 ; https://github.com/MystenLabs/sui/pull/28830 ; https://github.com/MystenLabs/sui/pull/28836 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.3
+https://cryptobriefing.com/samsung-wallet-usdc-sui-galaxy-devices-2/ ; https://www.sui.io/blog/daya-partners-with-sui-for-gasless-stablecoin-payments-in-africa ; https://www.sui.io/blog/hashi-mainnet-is-live ; https://suitldr.substack.com/p/the-weekly-sui-tldr-094 ; https://cryptobriefing.com/bullish-lists-sui-dollar-usdsui-stablecoin/ ; https://www.sui.io/blog/sui-x-gcash ; https://cryptobriefing.com/slush-wallet-stablecoin-network-fees-sui/
 
-## 05. How a release becomes the rules
+## 05. Builders, AI and a record
 
 EXPLAIN
-This is how every row of the timeline happened. Features are merged months ahead, switched off behind a flag in the protocol config. A release raises the highest protocol version a node supports. Validators install it and announce which versions they support. When validators holding five sixths of the stake support a new version (two thirds, plus half of the remaining third: buffer_stake_for_protocol_upgrade_bps is 5000), the network moves to it at the next epoch change, about 00:05 UTC on mainnet. Everyone moves at once: you do not opt in and you cannot stay behind. A version can be skipped: mainnet went from 142 straight to 144.
+Six for builders. At Sui Basecamp in Singapore on 7 October, Sui ran 40.6 million transactions per second inside tunnels, payment channels that settle back to the main chain; CertiK later measured the peak at 40.68 million. Live updates, since 21 September: an app can subscribe and get new transactions and events the moment they happen, no polling. Walrus Console, from 7 October: store files and AI agent memory on Walrus from a website or an API, with 5 GB free at launch and an MCP server for coding agents. DeepBook App: trading and one-minute Bitcoin price prediction markets on an open order book, alpha on mainnet 24 September, beta 24 November. AI agents: Sui Agent Payments lets an agent pay for services, Alibaba Cloud first, within a budget you set, and is on testnet; Agent Pass, which limits what an agent may do with your assets, is announced and still in development. And Sui Evals, launched at Basecamp: a public scoreboard of how well AI models know Sui, so you can pick a coding assistant that writes correct Sui code. Mysten Labs also changed leadership: Kevin Boon became CEO, and Evan Cheng, now CTO, leads a new AI unit.
 
 SHOW / DO
-https://day2-protocol-watch.vercel.app: section 02, mainnet, the step 142 to 144 and "143 skipped".
+https://www.walrus.xyz/blog/introducing-walrus-console and https://suievals.com/.
 
 ASK THE ROOM
-When did a feature become usable: when it merged, when it was released, or when the epoch changed?
+Which one would you try tonight?
 
 EXPECTED ANSWER
-When the epoch changed and the config said so. Merged and released code can sit switched off for weeks.
+Walrus Console or Sui Evals: both are live and free to look at.
 
 TRANSITION
-Part two: the Sui you know, stop by stop.
+What it costs now: the 1 SUI publish charge.
 
 REFERENCES
-https://github.com/MystenLabs/sui/pull/28830 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.3 ; Sui GraphQL protocolConfigs (buffer_stake_for_protocol_upgrade_bps)
+https://www.sui.io/blog/sui-sets-record-for-highest-verified-throughput-settled-to-a-blockchain ; https://www.sui.io/blog/graphql-on-sui-now-supports-real-time-subscriptions ; https://www.walrus.xyz/blog/introducing-walrus-console ; https://www.sui.io/blog/deepbook-app-is-live-onchain-power-for-serious-traders ; https://deepbook.xyz/blog/deepbook-app-beta/ ; https://www.sui.io/blog/give-agents-authority-keep-control ; https://suievals.com/
 
-## 06. One transaction, eight stops
+## 06. Putting your app on Sui costs 1 SUI
 
 EXPLAIN
-This is the map for the next hour. A transaction is signed, submitted to validators, run as a programmable transaction block, executes Move code, calls the framework, moves balances, pays gas, and then you read the result. Every one of these stops changed since September. The cards say it in one line each; the next slides open each one up, with the old way on the left and the new way on the right, and the date it reached mainnet.
+A package is the code of your app on Sui. Publishing it used to cost almost nothing, so the network filled with throwaway packages that every node has to keep forever. Now each publish or upgrade pays at least 1 SUI, plus 0.01 SUI for each module, a file of code, and 0.01 SUI for each package yours depends on. A small package pays about 1.03 SUI. Testnet started charging on 26 November, mainnet on 4 December. Two traps. If your gas budget is lower than the charge, the transaction is still signed and sent, runs out of gas, publishes nothing, and keeps your whole budget: we lost 0.5 SUI that way on testnet. And the charge is taken before anything runs, so even a transaction that fails before the publish step pays it. Many old tutorials set a budget of 0.1 or 0.5 SUI: those now lose money.
 
 SHOW / DO
-Leave the map up while you read the eight lines out loud.
+https://day2-protocol-watch.vercel.app#publish: the calculator. Then the two testnet runs in the checker: the 0.5 SUI budget lost, and the charge paid with nothing published.
 
 ASK THE ROOM
-Which stop do you think changed the most?
+Your package has 12 modules and uses std, sui and two other packages. What is the charge?
 
 EXPECTED ANSWER
-PTBs and Move, both on 6 November. Gas changed three times.
+1 + 12 x 0.01 + 4 x 0.01 = 1.16 SUI, before the normal gas.
 
 TRANSITION
-Stop one: signing.
+What got cheaper.
 
 REFERENCES
-pnpm verify, section 7: every change on the next slides, read from the 135 and 145 configs
+https://github.com/MystenLabs/sui/pull/28637 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.2 ; https://suiscan.xyz/testnet/tx/EQjURyCBpZXjTQ8hfxqayNwbwgyZ73dQPCjfkiY4XrhJ ; https://suiscan.xyz/testnet/tx/ERF7B94a5fw6Nq49BbvpGjH9vU9pCxYoLijoZB6oDYSZ
 
-## 07. Sign: a seventh scheme
+## 07. Using Sui got cheaper
 
 EXPLAIN
-In September an account could sign with six schemes: Ed25519, Secp256k1, Secp256r1, MultiSig, zkLogin and Passkey. Since this morning there is a seventh, ML-DSA-65, the NIST post-quantum standard FIPS 204, signature flag 7. It is opt-in: nothing changes for an account until it adds an ML-DSA-65 key, and with address aliases, which were already live in September, it can add one and keep its address: that was Day 1. One catch: a multisig in the legacy format with an ML-DSA-65 member is refused; the current format works at the same address. Two quieter changes on 20 November: secp256r1_ecrecover used to return a key that could never verify when a signature's recovered x overflowed; now it aborts. And groth16::verify_groth16_proof used to return false for a verifying key of the wrong length; now it aborts. If your code treats false as "invalid proof, carry on", a bad key now aborts the whole transaction instead.
+When you store something on Sui you pay a storage fee, and when you delete it you get most of it back, like a deposit. Until 9 October you got 99 percent back. Now you get 99.99 percent: storage is almost a pure deposit, so cleaning up old objects is worth it. The second change, on 23 October: every time a transaction used an app, the network charged for loading that app's code, by its size, so big apps paid more on every single call. Now that charge is about 1 percent of what it was. The pull request replayed one real mainnet transaction: 1,702 gas units became 137.
 
 SHOW / DO
-Day 1's Q-Wallet: the ML-DSA-65 alias flow, now on mainnet.
+https://suiscan.xyz/testnet/tx/F5L2DsDjdndX2DvQTxNT81cPWfgBTiWMisuS3nSEBDGh: our testnet transaction freed 1,390,800 MIST of storage and kept only 139.
 
 ASK THE ROOM
-Your verifier contract calls verify_groth16_proof with a key users can supply. What changed for you on 20 November?
+You have 1,000 old objects you no longer need. Should you delete them?
 
 EXPECTED ANSWER
-A malformed key now aborts the transaction instead of returning false. Validate the key length before you call it, or accept the abort.
+Yes: you get 99.99 percent of their storage fee back.
 
 TRANSITION
-Stop two: submitting.
+Wallets and money.
 
 REFERENCES
-https://github.com/MystenLabs/sui/pull/28830 ; https://github.com/MystenLabs/sui/pull/28829 ; https://github.com/MystenLabs/sui/pull/28530 ; https://github.com/MystenLabs/sui/pull/28460 ; https://github.com/MystenLabs/sui/pull/28230 ; https://github.com/MystenLabs/sui/pull/28470
+https://github.com/MystenLabs/sui/pull/28233 ; https://github.com/MystenLabs/sui/pull/28224 ; pnpm verify (section 7)
 
-## 08. Submit: you can name the proposer
+## 08. New ways to hold and spend
 
 EXPLAIN
-In September your full node sent a transaction to validators and whichever one received it could propose it to consensus. Since 25 September a transaction can carry TransactionExpiration::Validity, which names the validators allowed to propose it, and full nodes send it only to them. Since 4 December, staggered submission: when consensus commits fill up with duplicate copies of the same transactions, validators turn it on, and a transaction that names no proposers can wait up to about five seconds, or be refused, at validators outside its first slots. Full nodes already send to the first slots, so most of you will never see it; a bot blasting copies to every validator will. Two node changes: from release 1.85, a validator keeps only one pending transaction per gas object version, keeps the higher-priced one and answers the other with OwnedObjectConflict, which is retriable. And since 142, when two transactions in one commit try to spend the same owned object, the losers are still dropped and the winner is now deferred by one round instead of executing at once.
+Allowances, live on mainnet since 9 October and on testnet since 16 September, work like a standing order at a bank. You let an app take money from your balance, but only up to a limit, for example 10 USDC a month, until a date you choose, and you can cancel it any time. That makes subscriptions and spending limits possible without handing an app your keys. Post-quantum accounts, live on mainnet since 00:05 UTC this morning: the signatures wallets use today could one day be broken by quantum computers. Sui accounts can now add a new kind of key, ML-DSA-65, built to resist them. It is optional, and you keep your address and everything in it: that was Day 1. The news said early 2027; it went live 25 hours after the release. And a tip for anyone sending many transactions at once from one wallet: since the 1.85 release, validators keep only one pending transaction per gas coin and refuse the cheaper one. Use a separate gas coin for each, or pay gas from your address balance.
 
 SHOW / DO
-The 1.85.2 release notes: search for OwnedObjectConflict and "staggered".
+Day 1's Q-Wallet for post-quantum keys, and the allowances demo at mystenlabs.github.io/allowances-app. Housekeeping: Suiet wallet stopped after 14 November, so anyone still on it should import their recovery phrase into another wallet; and Suiball, the Sui hardware wallet, was cancelled on 11 November before it shipped.
 
 ASK THE ROOM
-Your bot sends 20 transactions in parallel from one address, all paying gas with one coin. What happens now?
+You want users to pay 5 USDC every month for your app. What do you use now?
 
 EXPECTED ANSWER
-Most get OwnedObjectConflict. Give each transaction its own gas coin, or pay gas from the address balance, which is exempt.
+An allowance: a monthly limit on their balance that they can cancel.
 
 TRANSITION
-Stop three: the PTB itself.
+What got easier to build.
 
 REFERENCES
-https://github.com/MystenLabs/sui/pull/27454 ; https://github.com/MystenLabs/sui/pull/27939 ; https://github.com/MystenLabs/sui/pull/27599 ; https://github.com/MystenLabs/sui/pull/28726 ; https://github.com/MystenLabs/sui/pull/28519 ; https://github.com/MystenLabs/sui/pull/26886 ; https://github.com/MystenLabs/sui/pull/28136
+https://github.com/MystenLabs/sui/pull/27528 ; https://github.com/MystenLabs/sui/pull/28830 ; https://github.com/MystenLabs/sui/pull/28519 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.3
 
-## 09. PTB: references between commands
+## 09. Building got easier
 
 EXPLAIN
-The biggest PTB change since PTBs. In September a PTB could pass values between commands, and pass an input or a result into a call by reference, but it could not call a Move function that returns a reference. So any API that hands out &mut to something inside an object (balance_mut, borrow_mut, config_mut) was off limits from a PTB, and packages wrote wrapper functions for every combination. Since 6 November it can: the reference comes back as a result and later commands use it, within limits: 64 live at once, 16 returned by one command, 256 in the transaction. On 11 September TxContext got rules: at most one &mut TxContext, any number of &TxContext, never by value and never returned; break them and you get InvalidTxContext before anything runs, instead of an odd borrow or arity error. On 25 September, argument indices that point nowhere are refused at signing. And the CLI learned withdrawal(amount), so sui client ptb can spend from an address balance.
+One: a Sui transaction is like a recipe, a list of steps that all run or none do. Since 6 November one step can hand the next a pointer into an object, for example the balance inside a coin, not only whole values. So apps need fewer small custom functions, and every function you publish now costs money. Two: every object on Sui has an ID, like a passport number. Until 6 November an object could never change its type, so moving users from version 1 of an object to version 2 meant a new object with a new ID, and links, listings and other apps that stored the old ID broke. Now the app that created the object can upgrade it and keep the same ID. One warning: tools that remember an object's type by its ID can now show the old type; the Sui command line did, in our test. Three: since 20 November a smart contract can read the time without the caller passing the clock in, so an app can add a deadline later without breaking the apps that call it.
 
 SHOW / DO
-Run the reference PTB from move/whats_new/README.md with --dry-run on the projector (it spends nothing), then open https://suiscan.xyz/testnet/tx/HZm7VxTC7odV228oVTDLwTqmyyKwQCJpLHBQBKQ8WH11.
+https://suiscan.xyz/testnet/object/0x47db6eaa586a50d5533430fd89da0f96afc994424747e5cad2f51da9870ffd4a: the same ID, version 1 a PositionV1, version 2 a PositionV2. And https://suiscan.xyz/testnet/tx/HZm7VxTC7odV228oVTDLwTqmyyKwQCJpLHBQBKQ8WH11: one step handing a balance to the next.
 
 ASK THE ROOM
-Which wrapper functions in your package exist only because PTBs could not take references?
+Why does keeping the same ID matter to a user?
 
 EXPECTED ANSWER
-Typical ones: deposit_to_vault_balance, set_fee_on_config, anything that borrows a field and calls one function on it. New code can expose the reference and let the PTB compose.
+Everything that points at the object keeps working: marketplace listings, links, other apps that stored the ID.
 
 TRANSITION
-Stop four: Move.
+How apps read Sui now.
 
 REFERENCES
-https://github.com/MystenLabs/sui/pull/28291 ; https://github.com/MystenLabs/sui/pull/27451 ; https://github.com/MystenLabs/sui/pull/27938 ; https://github.com/MystenLabs/sui/pull/27351 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.83.1
+https://github.com/MystenLabs/sui/pull/28291 ; https://github.com/MystenLabs/sui/pull/28265 ; https://github.com/MystenLabs/sui/pull/28241 ; move/whats_new/README.md
 
-## 10. Move: an object can change its type
+## 10. The old way to read Sui is gone
 
 EXPLAIN
-In September the bytecode verifier insisted that every object be packed with a fresh UID, straight from object::new. So an object ID had one type for life: to move users from PositionV1 to PositionV2 you deleted the old object and made a new one at a new ID, and everything pointing at the old ID broke. Since 6 November that check is gone. A module can unpack its own object and pack the same UID into another of its own types: same ID, new type. Only the defining module can unpack a struct, so this is opt-in per package: Coin's module never hands out its UID, so a Coin stays a Coin. The runtime still forbids the dangerous things: no new UID out of nothing, no resurrecting a deleted ID, no sharing an existing owned object. Two smaller Move changes: public(package) constants on the 2024.alpha edition, and acquires is no longer a reserved word. One fact worth saying out loud: SIP 73, the proposal, is still an open pull request asking for feedback. The protocol shipped it anyway.
+Every app has to read the chain: balances, objects, transactions. For years most tutorials did it with JSON-RPC. That is gone. The public full nodes on mainnet, testnet and devnet now answer a JSON-RPC call with "Method not found". On 21 October Sui release 1.82 removed JSON-RPC from the full node software, and on 19 November version 3.0 of the TypeScript SDK, @mysten/sui, removed the JSON-RPC client. If you follow an old tutorial that uses SuiClient or JSON-RPC, it will fail. Use GraphQL for websites and scripts, and gRPC for backends. Both can stream live updates, so an app can show a payment the moment it lands.
 
 SHOW / DO
-https://suiscan.xyz/testnet/object/0x47db6eaa586a50d5533430fd89da0f96afc994424747e5cad2f51da9870ffd4a: version 1 and version 2 of the same object. Then https://github.com/sui-foundation/sips/pull/73, the "Request for Feedback" section.
+Run the JSON-RPC call from pnpm verify on the projector: the error message is the slide.
 
 ASK THE ROOM
-Who off-chain assumed an object ID never changes type?
+You copy a tutorial from last year and it fails with "Method not found". Why?
 
 EXPECTED ANSWER
-Indexers, explorers, wallets and caches keyed by ID. Even the Sui CLI: its JSON output still said PositionV1 after our migration this morning, while GraphQL said PositionV2.
+It uses JSON-RPC. Switch it to GraphQL or gRPC.
 
 TRANSITION
-Stop five: the framework.
+What comes next.
 
 REFERENCES
-https://github.com/MystenLabs/sui/pull/28265 ; https://github.com/MystenLabs/sui/pull/28481 ; https://github.com/sui-foundation/sips/pull/73 ; https://github.com/MystenLabs/sui/pull/27486 ; https://github.com/MystenLabs/sui/pull/28480
+https://docs.sui.io/develop/accessing-data/json-rpc-migration ; https://github.com/MystenLabs/sui/pull/27907 ; pnpm verify (section 8)
 
-## 11. Framework: 0x2 v59 → v62
+## 11. What comes next
 
 EXPLAIN
-Four additions you can call today. clock::borrow returns the Clock without it being a transaction input, at the same timestamp as a Clock passed in: a function deep in your call stack that starts needing the time no longer forces every caller, up to the entry function and every PTB, to pass 0x6 down. derived_object::release gives a derived address back so it can be claimed again; in September a claimed derived address stayed claimed forever, even after you deleted the object. In the standard library, replace_range, keep_range, copy_range, remove_range and truncate are now native or built on natives, so trimming or splicing a vector is one call instead of a loop of remove(0), each of which shifted every element. And allowance, switched on 9 October: a funder lets a spender withdraw from the funder's address balance, with an optional app, a lifetime cap, a rate limit by period, a start and an expiry.
+Protocol 146 is the next upgrade, released for testnet on 8 December; testnet is still on 144 and jumps straight to 146 at an epoch change, possibly tonight around 21:24 UTC, and mainnet usually follows in one to two weeks. Its theme is regulated coins: a freeze list, so the issuer of a coin like a regulated stablecoin can freeze an address or pause the coin, and validators refuse transactions that touch them. Each change to the freeze list costs 0.25 SUI, a fee that is in no release note, only in the protocol config. Private payments: Sui set out its plan on 18 September for confidential transfers, which hide amounts; it is in public beta, not on mainnet. Agent Pass, Warrant and Rooms, the rules for AI agents announced at Basecamp, are still in development. And on devnet only: transactions that expire after a set time.
 
 SHOW / DO
-move/whats_new: record_fill uses keep_range; upgrade_kit's stamp.move uses clock::borrow.
+https://github.com/MystenLabs/sui/releases/tag/testnet-v1.86.0, then the testnet card on Protocol Watch.
 
 ASK THE ROOM
-You have a public function today that takes &Clock. Should you remove the parameter in your next upgrade?
+Who needs a freeze list?
 
 EXPECTED ANSWER
-No: removing a parameter is not a compatible upgrade. Use clock::borrow() in new functions.
+Issuers of regulated coins, such as stablecoins that must follow the law. Most apps never touch it.
 
 TRANSITION
-Stop six: balances.
+Twelve things to remember.
 
 REFERENCES
-https://github.com/MystenLabs/sui/pull/28241 ; https://github.com/MystenLabs/sui/pull/28418 ; https://github.com/MystenLabs/sui/pull/27829 ; https://github.com/MystenLabs/sui/pull/27528 ; pnpm verify (section 8)
+https://github.com/MystenLabs/sui/releases/tag/testnet-v1.86.0 ; https://github.com/MystenLabs/sui/pull/28731 ; https://github.com/MystenLabs/sui/pull/28745 ; https://github.com/MystenLabs/sui/pull/28763 ; https://www.sui.io/blog/building-foundation-for-confidential-finance ; https://www.sui.io/blog/give-agents-authority-keep-control ; https://github.com/MystenLabs/sui/pull/28542
 
-## 12. Balances: allowances arrive
-
-EXPLAIN
-Address balances, gas paid from them, and gasless transactions were all live on 4 September. Four things changed. Allowances, from 9 October: the funder issues an Allowance naming a spender, optionally an app, with a lifetime cap, a rate limit per month, quarter, year or custom period, a start and an expiry; the spender withdraws in their own transactions, and the funder can revoke it. From 6 November, withdrawing more from an object's balance than it has fails inside execution as a Move abort, EObjectFundsInsufficient in sui::funds_accumulator, instead of a post-execution InsufficientFundsForWithdraw found by re-running the transaction. From 7 November a transaction can emit at most 1,024 accumulator events. And on 21 October the CLI faucet started working on testnet, after a proof-of-work challenge, paying into your address balance rather than as a coin object.
-
-SHOW / DO
-sui client faucet on testnet, then sui client gas: the funds show as "address balance".
-
-ASK THE ROOM
-Your subscription app pulls 10 USDC a month from users. In September, how?
-
-EXPECTED ANSWER
-Users pre-deposited into an escrow object, or signed every month. Now: a monthly rate-limited allowance on their address balance.
-
-TRANSITION
-Stop seven: gas.
-
-REFERENCES
-https://github.com/MystenLabs/sui/pull/27528 ; https://github.com/MystenLabs/sui/pull/28290 ; https://github.com/MystenLabs/sui/pull/28562 ; https://github.com/MystenLabs/sui/pull/28213 ; https://github.com/MystenLabs/sui/pull/28048 ; https://github.com/MystenLabs/sui/pull/28096
-
-## 13. Gas: get more back, pay to publish
+## 12. Twelve things to remember
 
 EXPLAIN
-The formula you know still holds: you pay computation plus storage, minus the rebate for storage you free. Three inputs moved. On 9 October the non-refundable part of the storage fee fell from 1 percent to 0.01 percent: delete or shrink an object and you get 99.99 percent of its storage fee back. Our migration this morning freed 1,390,800 MIST of storage and kept 139 of it. On 23 October calling into a package got cheaper: every non-system package a transaction touches used to be charged the full per-byte read price on its whole size, which made a call into a 100 KB package cost about 1,500 gas units before any code ran; now it is 154 per KiB, about 1 percent. The pull request replayed one mainnet transaction: 1,702 gas units down to 137. On 4 December every publish and upgrade started paying at least 1 SUI, which is the next two slides. Testnet charged it first, from 26 November, so faucet SUI no longer stretches across many publishes.
+Read the twelve out loud. Every quiz question comes from this slide.
 
 SHOW / DO
-https://suiscan.xyz/testnet/tx/F5L2DsDjdndX2DvQTxNT81cPWfgBTiWMisuS3nSEBDGh: storage rebate 1,390,661, non-refundable fee 139.
+Leave it up for a minute while people take photos.
 
 ASK THE ROOM
-Which of these lowers your users' costs, and which raises yours?
-
-EXPECTED ANSWER
-Rebates and package calls lower everyone's; the publish charge raises the developer's, once per release.
-
-TRANSITION
-The publish charge, worked out.
-
-REFERENCES
-https://github.com/MystenLabs/sui/pull/28223 ; https://github.com/MystenLabs/sui/pull/28233 ; https://github.com/MystenLabs/sui/pull/28224 ; https://github.com/MystenLabs/sui/pull/28637 ; https://github.com/MystenLabs/sui/pull/27930 ; https://github.com/MystenLabs/sui/pull/27049
-
-## 14. Publishing now costs at least 1 SUI
-
-EXPLAIN
-Protocol 143 brought it and mainnet switched it on with 144 on 4 December: 1 SUI fixed, plus 0.01 SUI per module, plus 0.01 SUI per dependency, for every Publish or Upgrade command. A one-module package that depends on std and sui pays 1.03 SUI: our whats_new publish this morning had computation_cost 1.031 SUI, the charge plus 0.001. It does not depend on the gas price, and it is taken before the first command runs. Up to 5 Publish or Upgrade commands fit in one PTB and each pays. There is no separate line for it: it sits inside computation_cost, so deploy dashboards jumped a thousandfold on 4 December. Why: publishing was nearly free, so the chain filled with throwaway packages that every node keeps forever.
-
-SHOW / DO
-https://day2-protocol-watch.vercel.app#publish: change modules and dependencies and watch the charge.
-
-ASK THE ROOM
-Your package has 12 modules and depends on std, sui and two other packages. What does a publish cost?
-
-EXPECTED ANSWER
-1 + 12 x 0.01 + 4 x 0.01 = 1.16 SUI, before storage and computation.
-
-TRANSITION
-The two ways to lose money on it.
-
-REFERENCES
-https://github.com/MystenLabs/sui/pull/28637 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.2 ; https://suiscan.xyz/testnet/tx/BK6X6BuGofhqYYyLg8CTdgkGiFgpAzhALZwAgdKz7vML
-
-## 15. Two ways to lose money on a publish
-
-EXPLAIN
-Trap one: a budget below the charge. The wallet or CLI signs it, validators accept it, then it runs out of gas before the first command and the whole budget is spent. We sent a 0.5 SUI budget: InsufficientGas, 0.5 SUI gone, nothing published. Tutorials and deploy scripts from September hard-code 0.1 or 0.5 SUI. Trap two: the charge is taken before any command runs, so it is owed even if the publish never happens. Our PTB called a function that aborts, then a Publish: it aborted in command 1 and still paid 1.041 SUI.
-
-SHOW / DO
-In the checker on https://day2-protocol-watch.vercel.app: "publish, 0.5 SUI budget" (EQjURyCB...XrhJ), then "abort before the publish" (ERF7B94a...DYSZ).
-
-ASK THE ROOM
-How do you avoid trap one without hard-coding 2 SUI everywhere?
-
-EXPECTED ANSWER
-Let the CLI or SDK estimate the budget (the dry run includes the charge), or price it first and set the budget from that.
-
-TRANSITION
-Stop eight: reading the chain.
-
-REFERENCES
-https://github.com/MystenLabs/sui/pull/28637 ; scripts/verified-run.json
-
-## 16. Read: JSON-RPC is gone
-
-EXPLAIN
-If you learned Sui with SuiClient and suix_getOwnedObjects, this is the stop that breaks first. The Sui Foundation turned JSON-RPC off on its mainnet full nodes the week of 27 July. On 21 October, release 1.82 removed the JSON-RPC service from the full node itself, and deletes its old database on start. This morning the public full nodes on mainnet, testnet and devnet all answer a JSON-RPC call with "Method not found. JSON-RPC on public fullnodes has been deprecated". On 19 November @mysten/sui 3.0 removed the JSON-RPC client: the import still loads, SuiJsonRpcClient throws. Use SuiGrpcClient for backends and execution, GraphQL for frontends and joined queries. Live updates: WebSocket subscriptions are long gone; gRPC streams transactions and checkpoints, and GraphQL subscriptions are in the production schema since 1.80. And one protocol change: since 6 November effects no longer list the transactions a transaction depended on. The field is still there, empty. Indexers that built a dependency graph from it get nothing.
-
-SHOW / DO
-Run the curl from pnpm verify, section 8, live: the error message is the slide.
-
-ASK THE ROOM
-Where in your code does JSON-RPC still hide?
-
-EXPECTED ANSWER
-SuiClient or SuiJsonRpcClient imports, getJsonRpcFullnodeUrl, the old @mysten/dapp-kit (it only takes the JSON-RPC client), and any curl to fullnode.<network>.sui.io with a JSON-RPC body.
-
-TRANSITION
-What comes next: protocol 146.
-
-REFERENCES
-https://docs.sui.io/develop/accessing-data/json-rpc-migration ; https://sdk.mystenlabs.com/sui/migrations/sui-3.0 ; https://github.com/MystenLabs/sui/pull/27907 ; https://github.com/MystenLabs/sui/pull/27942 ; https://github.com/MystenLabs/sui/pull/28410 ; pnpm verify (section 8)
-
-## 17. Already on its way: protocol 146
-
-EXPLAIN
-This is the next row of the timeline, and you can read it today. Protocol 146 creates a FreezeList system object at 0xcf, which transactions read implicitly, and a coin_regulation module with a ComplianceCap, so an issuer can freeze an address or pause a coin type, and validators refuse to sign transactions that touch them. Pull request 28763, in no release note, charges 0.25 SUI for each mutable input of 0xcf or 0xfa: an issuer's freeze script pays it every time. secp256r1 keys in the rare compact 0x05 encoding can no longer sign. And a validator closes a checkpoint early when its queue has not drained for one second, so indexers see more, smaller checkpoints when consensus is slow. Still devnet only: transactions that expire by timestamp, and VDFs. Testnet goes from 144 straight to 146 at an epoch change soon, possibly tonight around 21:24 UTC.
-
-SHOW / DO
-https://github.com/MystenLabs/sui/releases/tag/testnet-v1.86.0, the Protocol section. Then https://day2-protocol-watch.vercel.app: the testnet card.
-
-ASK THE ROOM
-You run a regulated stablecoin. Your freeze script has a 0.1 SUI budget. What happens on 146?
-
-EXPECTED ANSWER
-It needs at least 0.25 SUI more per mutable freeze-list input. Below that it runs out of gas and loses the budget, like the publish trap.
-
-TRANSITION
-Part four: the tool that showed us all of this.
-
-REFERENCES
-https://github.com/MystenLabs/sui/releases/tag/testnet-v1.86.0 ; https://github.com/MystenLabs/sui/pull/28731 ; https://github.com/MystenLabs/sui/pull/28745 ; https://github.com/MystenLabs/sui/pull/28765 ; https://github.com/MystenLabs/sui/pull/28763 ; https://github.com/MystenLabs/sui/pull/28652 ; https://github.com/MystenLabs/sui/pull/28697 ; https://github.com/MystenLabs/sui/pull/28542
-
-## 18. Protocol Watch
-
-EXPLAIN
-Protocol Watch is what we built for this class. It reads the protocol config of all three networks, shows what each runs and what changed in every upgrade a network actually ran, prices a publish from the live rates, and splits a real transaction's cost into the charge and the rest. The same code runs as a CLI, pnpm watch, and as a daily GitHub workflow that opens a pull request when a network changes. On 7 December it saw a new mainnet key three and a half hours before the release page went up. At 00:06 UTC this morning, one minute after mainnet moved to 145, it opened pull request 17: mainnet 144 to 145, mldsa65_auth switched on.
-
-SHOW / DO
-Walk the page top to bottom. Then open https://github.com/Nuel-osas/day2-protocol-watch/pull/17: the report the workflow wrote, and merge it live.
-
-ASK THE ROOM
-GraphQL has no config for mainnet version 143. Why?
-
-EXPECTED ANSWER
-Mainnet never ran 143: it went from 142 to 144. GraphQL serves the versions a network actually ran.
-
-TRANSITION
-Your turn.
-
-REFERENCES
-https://day2-protocol-watch.vercel.app ; https://github.com/Nuel-osas/day2-protocol-watch ; https://github.com/Nuel-osas/day2-protocol-watch/pull/12 ; https://github.com/Nuel-osas/day2-protocol-watch/pull/17
-
-## 19. Check your own Sui against 145
-
-EXPLAIN
-Step 2 is the class in one command: rewind mainnet to 135 and diff it against today, all 66 changes. Step 3 re-checks every fact on these slides against the live networks, 49 checks, no money moved. Step 4: run the whats_new tests, then the reference PTB with --dry-run, which spends nothing. Step 5 is the point of the day: take your own project and look for the September assumptions. A JSON-RPC client, a publish budget under 1.1 SUI, &Clock threaded through functions that do not need it in their signature, an indexer that trusts effects dependencies or the type it cached for an ID.
-
-SHOW / DO
-Do steps 1 to 3 on the projector first, then give the room 25 minutes.
-
-ASK THE ROOM
-What did step 5 find in your code?
-
-EXPECTED ANSWER
-Collect three answers. Anyone with SuiJsonRpcClient or a 0.5 SUI publish budget has found a real bug.
-
-TRANSITION
-Two questions you will get.
-
-REFERENCES
-https://github.com/Nuel-osas/day2-protocol-watch#run-it ; move/whats_new/README.md
-
-## 20. Two questions you will get
-
-EXPLAIN
-Question one: "Does my September code still work?" On chain, yes: published packages keep running, and nothing you published was changed under you. Off chain, maybe not. A JSON-RPC client fails against public full nodes and in @mysten/sui 3.0. A deploy script with a publish budget under the charge loses the budget. A bot reusing one gas coin gets OwnedObjectConflict. An indexer that reads dependencies from effects gets an empty list, and one that caches the type of an object by ID can now be wrong. Question two: "What can I build now that I could not in September?" PTBs that pass a &mut from one call to the next, instead of a wrapper function for every combination. Type migrations that keep object IDs. Spending limits on someone else's balance, with allowances. Functions that read the time without a Clock parameter. And post-quantum accounts on mainnet, since this morning.
-
-SHOW / DO
-Ask the room both questions before you show the answers.
-
-ASK THE ROOM
-Which answer to question one applies to your project?
-
-EXPECTED ANSWER
-Let two or three people answer from what step 5 of the hands-on found.
-
-TRANSITION
-The line to remember.
-
-REFERENCES
-https://docs.sui.io/develop/accessing-data/json-rpc-migration ; https://github.com/MystenLabs/sui/pull/28637 ; https://github.com/MystenLabs/sui/pull/28519 ; https://github.com/MystenLabs/sui/pull/28410 ; https://github.com/sui-foundation/sips/pull/73
-
-## 21. You learned Sui on 135. Mainnet runs 145.
-
-EXPLAIN
-Say it slowly. The point is not that you should memorise 66 changes. It is that what you know about Sui has a version number, and the network does not wait for you to update it.
-
-SHOW / DO
-Leave it up for a beat.
-
-ASK THE ROOM
-What version did you learn Sui on?
-
-EXPECTED ANSWER
-Nobody knows, which is the point. From today: check protocolConfigs.
-
-TRANSITION
-Twelve tips to take home, then the quiz.
-
-## 22. Twelve tips since 4 September
-
-EXPLAIN
-This is what to remember, and it is what the quiz asks. One: publishing costs at least 1 SUI, plus 0.01 per module and per dependency, on testnet since 26 November and on mainnet since 4 December. Two: a budget below the charge signs, runs out of gas and loses the whole budget, and a PTB that fails before its Publish still pays the charge. Three: allowances are live, testnet since 16 September and mainnet since 9 October: an app can spend from your address balance within a cap, a limit per month or other period, and an expiry, and you can revoke it. Four: storage is now almost a pure deposit: since 9 October deleting an object returns 99.99 percent of its storage fee. Five: since 23 October calling into a package costs about 1 percent of the old read price, so big packages are no longer penalised on every call. Six: since the 1.85 release, validators keep one pending transaction per gas coin and refuse the cheaper one with OwnedObjectConflict; give each transaction its own coin or pay gas from the address balance.
-
-SHOW / DO
-Read each card out loud. Ask the room to photograph both tip slides: the quiz is next.
-
-ASK THE ROOM
-Which of these six would have saved you money this year?
-
-EXPECTED ANSWER
-Usually one or two: hard-coded publish budgets, or objects never deleted.
-
-TRANSITION
-Tips seven to twelve.
-
-REFERENCES
-https://github.com/MystenLabs/sui/pull/28637 ; https://github.com/MystenLabs/sui/pull/27528 ; https://github.com/MystenLabs/sui/pull/28233 ; https://github.com/MystenLabs/sui/pull/28224 ; https://github.com/MystenLabs/sui/pull/28519 ; pnpm verify (section 7)
-
-## 23. Twelve tips since 4 September
-
-EXPLAIN
-Seven: since 6 November a PTB can call functions that return references, like balance_mut, and pass the reference on, so you write and publish fewer wrapper functions. Eight: since 6 November a module can turn its object into another of its types and keep the ID, so migrations keep links working; tools that cache the type by ID can be wrong, and the Sui CLI was this morning. Nine: since 20 November clock::borrow() reads the time without a Clock parameter, so an upgrade can add a time rule without changing a function signature. Ten: JSON-RPC is gone: public full nodes refuse it on all three networks, and @mysten/sui 3.0 on 19 November dropped the client; use gRPC or GraphQL. Eleven: post-quantum ML-DSA-65 accounts went live on mainnet at 00:05 UTC today, 25 hours after the release, while the press still said Q1 2027; it is opt-in and you keep your address. Twelve: testnet usually gets a change first, the publish charge 8 days and PTB references 7 days before mainnet, and 146 is already released for it.
-
-SHOW / DO
-Leave it up while the room opens the quiz on their phones.
-
-ASK THE ROOM
-Which tip will you act on first?
+Which one surprised you most?
 
 EXPECTED ANSWER
 Take two answers, then start the quiz.
@@ -495,18 +285,18 @@ TRANSITION
 The quiz.
 
 REFERENCES
-https://github.com/MystenLabs/sui/pull/28291 ; https://github.com/MystenLabs/sui/pull/28265 ; https://github.com/MystenLabs/sui/pull/28241 ; https://docs.sui.io/develop/accessing-data/json-rpc-migration ; https://github.com/MystenLabs/sui/pull/28830 ; https://github.com/MystenLabs/sui/releases/tag/testnet-v1.86.0
+teaching/day2-quiz.md
 
-## 24. Twelve tips. Now prove it.
+## 13. What you know about Sui has a date on it.
 
 EXPLAIN
-End the class on the quiz. Every question comes from the twelve tips and the eight stops; the questions, answers and the line to read after each reveal are in teaching/day2-quiz.md. Read the explanation out after each answer: it is the tip again.
+Close on the idea of the day: what anyone knows about Sui is true as of a date, because the network changes every few weeks. Then run the quiz. The questions, answers and the line to read after each are in teaching/day2-quiz.md.
 
 SHOW / DO
-Put the quiz on the projector and leave the two tip slides one click back in case someone asks.
+Put the quiz on the projector.
 
 ASK THE ROOM
-Before you start: who thinks they will get every one right?
+Who thinks they will get every one right?
 
 EXPECTED ANSWER
 Nobody, usually. Start the quiz.
