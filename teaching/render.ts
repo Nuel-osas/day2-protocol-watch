@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import puppeteer from 'puppeteer-core';
 
 const here = new URL('.', import.meta.url).pathname;
-const name = 'Day2_What_Changed_on_Sui';
+const name = 'Day2_Whats_New_on_Sui';
 const pptx = join(here, `${name}.pptx`);
 const pdf = join(here, `${name}.pdf`);
 const work = process.env.WORK ?? mkdtempSync(join(tmpdir(), 'deck-'));
