@@ -4,7 +4,7 @@
 //   1. Each network card shows the protocol version GraphQL reports right now.
 //   2. The feature table shows the same on/off as GraphQL for every watched flag.
 //   3. The "differ" count equals compareNetworks on the configs this script reads.
-//   4. The latest mainnet upgrade lists the publish charge as switched on.
+//   4. Mainnet's upgrade to 144 lists the publish charge as switched on.
 //   5. The calculator: 2 modules and 2 dependencies show the charge computed from the live rates
 //      (1.04 SUI), and a 0.5 SUI budget is flagged as lost.
 //   6. The inspector, on our real testnet publish, splits computation_cost into the charge and
@@ -16,7 +16,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import puppeteer, { type Page } from 'puppeteer-core';
 import { chargeFor, formatSui, ratesFrom } from '../src/lib/charge.ts';
 import { NETWORKS } from '../src/lib/networks.ts';
-import { compareNetworks, fetchAll, fetchHistory } from '../src/lib/protocol.ts';
+import { compareNetworks, fetchAll } from '../src/lib/protocol.ts';
 import { WATCHED } from '../src/lib/notes.ts';
 
 const APP = process.env.APP_URL ?? 'http://localhost:5295';
@@ -32,8 +32,6 @@ const check = (ok: boolean, label: string, detail = '') => {
 };
 
 const configs = await fetchAll();
-const mainnetHistory = await fetchHistory('mainnet', 1);
-const latest = mainnetHistory[mainnetHistory.length - 1];
 
 const browser = await puppeteer.launch({
 	executablePath: process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -68,9 +66,14 @@ const differText = await text(page, '[data-testid="differ-count"]');
 check(differText.startsWith(`${differ} keys differ`), `differ count is ${differ}`, differText);
 
 // 4
-await page.waitForFunction(() => document.querySelector('[data-testid="changes"] [data-key]') !== null, { timeout: 30_000 });
+// Picks the 144 step by its button, so the check holds after mainnet's next upgrade too.
+await page.waitForSelector('[data-testid="step-mainnet-144"]', { timeout: 30_000 });
+await page.click('[data-testid="step-mainnet-144"]');
+const charged = await page
+	.waitForFunction(() => document.querySelector('[data-testid="changes"] [data-key="package_publish_charge"]') !== null, { timeout: 30_000 })
+	.then(() => true, () => false);
 const changeKeys = await page.$$eval('[data-testid="changes"] [data-key]', (els) => els.map((e) => e.getAttribute('data-key')));
-check(changeKeys.includes('package_publish_charge'), `latest mainnet upgrade (to ${latest.version}) lists package_publish_charge`, `${changeKeys.length} changes`);
+check(charged, 'mainnet upgrade to 144 lists package_publish_charge', `${changeKeys.length} changes`);
 await page.screenshot({ path: SHOTS + 'desktop.png', fullPage: true });
 
 // 5
@@ -107,6 +110,7 @@ await page.screenshot({ path: SHOTS + 'phone.png', fullPage: false });
 
 await browser.close();
 results.failed = failed;
+mkdirSync(new URL('./.out/', import.meta.url), { recursive: true });
 writeFileSync(new URL('./.out/e2e.json', import.meta.url), JSON.stringify(results, null, 2));
 console.log(failed ? `\n${failed} FAILED` : '\nPASS: all checks');
 process.exit(failed ? 1 : 0);
