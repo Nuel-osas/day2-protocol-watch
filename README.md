@@ -1,6 +1,6 @@
 # Protocol Watch · Day 2
 
-The class app for **What Changed on Sui: The Latest Protocol Upgrades and What They Mean for Your Code** at SuiHub Lagos (December 2026).
+The class app for **What's New on Sui: The Sui You Know, and What Changed Since 4 September** at SuiHub Lagos (December 2026).
 
 Sui ships a protocol upgrade every few weeks. Protocol Watch reads the live protocol config of mainnet, testnet and devnet and shows:
 
@@ -19,7 +19,24 @@ Also in this repo:
 - [`move/upgrade_kit`](move/upgrade_kit): a two-module package on the new framework functions (`sui::clock::borrow`, `sui::derived_object::release`) and the new `[warnings]` and `[lints]` sections in `Move.toml`. Published and upgraded on testnet on 4 December to measure the charge.
 - [`teaching/`](teaching/README.md): the deck (pptx and pdf) and the speaker notes.
 
-## What changed (as of 4 December 2026)
+## Since 4 September 2026
+
+Mainnet ran protocol 135 on 4 September. It runs 145 since 9 December, 00:05 UTC, after nine upgrades: 136 (11 Sep), 137 (25 Sep), 138 (9 Oct), 139 (23 Oct), 140 (6 Nov), 141 (7 Nov), 142 (20 Nov), 144 (4 Dec) and 145 (9 Dec). 66 config keys differ between 135 and 145; `pnpm watch --at mainnet=135` then `pnpm watch` lists them. The deck walks them as eight stops of a transaction:
+
+| Stop | You knew at 135 | Now at 145 | Mainnet since |
+|---|---|---|---|
+| Sign | Six account schemes | Seven: ML-DSA-65 ([#28830](https://github.com/MystenLabs/sui/pull/28830)) | 145, 9 Dec |
+| Submit | Any validator proposes it | Name the proposers, `TransactionExpiration::Validity` ([#27454](https://github.com/MystenLabs/sui/pull/27454)) | 137, 25 Sep |
+| PTB | No returned references | References between commands, 64 live ([#28291](https://github.com/MystenLabs/sui/pull/28291)) | 140, 6 Nov |
+| Move | An ID keeps its type for life | Its module can repack the UID into another type ([#28265](https://github.com/MystenLabs/sui/pull/28265), SIP 73) | 140, 6 Nov |
+| Framework | Pass `&Clock` | `clock::borrow()`, `derived_object::release`, bulk vector natives | 140 and 142 |
+| Balances | Only the owner spends | Allowances ([#27528](https://github.com/MystenLabs/sui/pull/27528)); overdraws abort in Move ([#28290](https://github.com/MystenLabs/sui/pull/28290)) | 138 and 140 |
+| Gas | 99% storage rebate, full package read price | 99.99% ([#28233](https://github.com/MystenLabs/sui/pull/28233)), about 1% ([#28224](https://github.com/MystenLabs/sui/pull/28224)), publish charge 1 SUI+ | 138, 139, 144 |
+| Read | JSON-RPC | Public full nodes refuse it; removed from the node in 1.82 ([#27907](https://github.com/MystenLabs/sui/pull/27907)); `@mysten/sui` 3.0 throws | 21 Oct, 19 Nov |
+
+`move/whats_new` shows the Move side on testnet: `PositionV1` becomes `PositionV2` at the same id, with `clock::borrow` and `vector::keep_range` ([README](move/whats_new/README.md)).
+
+## The 4 December upgrade (mainnet 142 to 144)
 
 | | Mainnet | Testnet | Devnet |
 |---|---|---|---|
@@ -40,7 +57,7 @@ From the 141 and 142 upgrades and the 1.84 and 1.85 releases (mainnet since 7 an
 - APIs: gRPC `List*` calls reject cursors from servers older than 1.83 ([#28541](https://github.com/MystenLabs/sui/pull/28541)), `AffectedAddress` filters also match transactions sent by the address ([#28535](https://github.com/MystenLabs/sui/pull/28535)), `verifySignature` takes `checkAddressAliases` ([#28470](https://github.com/MystenLabs/sui/pull/28470)).
 - CLI 1.85: `[warnings]` and `[lints]` in `Move.toml` ([#28181](https://github.com/MystenLabs/sui/pull/28181)).
 
-On testnet and devnet, not mainnet: ML-DSA-65 post-quantum accounts ([#28530](https://github.com/MystenLabs/sui/pull/28530)), Ristretto255 group operations and Bulletproofs. Devnet only: transactions that expire ([#28542](https://github.com/MystenLabs/sui/pull/28542)), freeze lists and coin regulation ([#28698](https://github.com/MystenLabs/sui/pull/28698)), VDFs. The app reads all of this live; the table above is the state on 4 December.
+ML-DSA-65 post-quantum accounts were on testnet and devnet then ([#28530](https://github.com/MystenLabs/sui/pull/28530)) and reached mainnet with 145 on 9 December ([#28830](https://github.com/MystenLabs/sui/pull/28830)). On testnet and devnet, not mainnet: Ristretto255 group operations and Bulletproofs. Devnet only: transactions that expire ([#28542](https://github.com/MystenLabs/sui/pull/28542)), freeze lists and coin regulation ([#28698](https://github.com/MystenLabs/sui/pull/28698)), VDFs. The app reads all of this live; the table above is the state on 4 December.
 
 ## Verified on testnet, 4 December 2026
 
@@ -66,6 +83,9 @@ All five are in [`scripts/verified-run.json`](scripts/verified-run.json). Total 
 | `clock::borrow` and `derived_object::release` in `0x2` | PASS on testnet and mainnet |
 | Each recorded transaction reads back the same, and its computation_cost holds exactly the calculated charge | PASS, 5 of 5 |
 | The class package is at v2 with `age_ms`, and the UpgradeCap points at v2 | PASS |
+| Mainnet ran 135 on 4 September; the nine upgrades since, with their dates; 22 keys from 135 to 145 with the values the deck quotes | PASS (added 9 Dec) |
+| Mainnet `0x1` has the bulk vector functions and `0x2` has `allowance`, `clock::borrow`, `derived_object::release`; all three public full nodes refuse JSON-RPC | PASS (added 9 Dec) |
+| The `whats_new` position is `PositionV1` at version 1 and `PositionV2` at version 2, same id | PASS (added 9 Dec) |
 
 `pnpm e2e` runs the site in headless Chrome and compares it with GraphQL read by the script:
 
@@ -123,6 +143,8 @@ To use it in your own project, copy the workflow, `scripts/watch.ts` and `src/li
 | `upgrade_kit` v2 | `0x2ee090ff4b2bf69e166b9724252df163cd39d85bbff3fb09dc3a3d0a5b1cc491` | upgrade effects; `pnpm verify` finds `stamp::age_ms` in it |
 | UpgradeCap | `0xd226d76811a75d4d66f2b45f8f9cf6b56c5e1e6f993a06edcf1ddceb4f051799` | `pnpm verify` reads `version: 2`, `package: <v2>` |
 | `names::Registry` (shared) | `0xe104676e3b248992791ba2b960d129f36e1de6539471ab9f718560500016cebc` | created by `init` in the publish |
+| `whats_new` on testnet | `0xe737d7d7be862110d1c480e0ae21ef419be40ba380e38328b8cc2acb1c0b24e0` | publish effects, `Published.toml` |
+| `whats_new` position | `0x47db6eaa586a50d5533430fd89da0f96afc994424747e5cad2f51da9870ffd4a` | GraphQL: `PositionV1` at version 1, `PositionV2` at version 2 (`pnpm verify`) |
 
 ## Code map
 
@@ -135,4 +157,5 @@ To use it in your own project, copy the workflow, `scripts/watch.ts` and `src/li
 - `src/components/`: the network cards and feature table, upgrades, calculator and checker, side-by-side table
 - `scripts/watch.ts`, `scripts/verify.ts`, `scripts/e2e.ts`: the CLI and the checks above
 - `move/upgrade_kit/`: the package, its tests and `Published.toml`
+- `move/whats_new/`: an object that changes type at the same id, with its tests and testnet runs
 - `teaching/`: the deck generator, speaker notes and renderer
