@@ -27,7 +27,9 @@ const PHEMEX = 'https://phemex.com/news/article/sui-postquantum-signatures-coded
 
 // Mainnet on class day. mainnet-v1.85.3 (protocol 145) shipped 7 Dec 23:21 UTC; mainnet changes epoch
 // at about 00:05 UTC. Set from Sui GraphQL after the 9 Dec epoch change, then rebuild the deck.
-const LANDED = false;
+const LANDED = true;
+// The newest pull request the watch workflow opened: merged live on slide 17.
+const WATCH_PR = LANDED ? 17 : 13;
 const OUT = process.env.SLIDES_OUT || path.join(__dirname, 'Day2_What_Changed_on_Sui.pptx');
 const NOTES = path.join(__dirname, 'day2-speaker-notes.md');
 
@@ -76,7 +78,7 @@ d.cover({
 {
 	const s = d.slide({
 		eyebrow: 'PART 1 · THE WEEK',
-		title: 'Six days on Sui',
+		title: LANDED ? 'Seven days on Sui' : 'Six days on Sui',
 		subtitle: 'Every date read at the source: GitHub releases and merges, Sui GraphQL epochs, the articles themselves. Times in UTC.',
 		note: {
 			explain: 'Read it left to right. 3 December, 11:14 New York time: Crypto Briefing reports Sui\'s roadmap, post-quantum accounts on mainnet targeted for the first quarter of 2027. That evening, 19:57 UTC, pull request 28830 is merged into Sui: "Enable ML-DSA-65 account signatures on mainnet in protocol version 145." 4 December, 00:05: mainnet jumps from 142 to 144 and every publish now pays at least 1 SUI. 7 December: devnet is wiped and restarted on 146 at 19:14. At 23:21 the mainnet-v1.85.3 release goes up: protocol 145, which does one thing, switch on ML-DSA-65 for mainnet. 8 December, 19:19: testnet-v1.86.0, protocol 146, with the freeze list, coin regulation and a new charge we will come back to.',
@@ -105,7 +107,7 @@ d.cover({
 	const s = d.slide({
 		eyebrow: 'PART 1 · THE WEEK',
 		title: 'The headline said 2027. The release said 145.',
-		subtitle: 'Both are real. A target is a plan; a release is software validators can run tonight.',
+		subtitle: LANDED ? 'Both were real. The target said Q1 2027; the release was live on mainnet 25 hours after it shipped.' : 'Both are real. A target is a plan; a release is software validators can run tonight.',
 		note: {
 			explain: 'Left: what people read. Crypto Briefing and TokenPost on 3 December, Coin Insider on the 7th, the Weekly Sui TLDR on the 8th: Q1 2027, the coming months, no activation date. Right: what the code says. Pull request 28830, merged on the 3rd, switches ML-DSA-65 on for mainnet in protocol 145. Pull request 28836, the same night, moved every other change from 145 to 146, so 145 could ship alone as a small patch. mainnet-v1.85.3 raised the highest version a mainnet node supports to 145. Nothing here says the roadmap was wrong: Mysten can ship the code first and still call Q1 the target. The lesson is narrower. Only one source tells you the day a feature is live for everyone, and it is not an article. One outlet, Phemex on 6 December, did read the release and wrote "set to activate on mainnet with protocol version 145".',
 			show: `${PR(28830)}: the diff is two lines in the 145 block of sui-protocol-config.`,
@@ -117,7 +119,7 @@ d.cover({
 	});
 	d.compare(s,
 		{ title: 'What the articles said', bullets: ['Crypto Briefing, 3 Dec: "targeted for Q1 2027"', 'TokenPost, 3 Dec: "planned for the coming months"', 'Coin Insider, 7 Dec: no activation date confirmed', 'Sui TLDR, 8 Dec: "mainnet planned for Q1 2027"'], step: 0.62 },
-		{ title: 'What the code said', bullets: ['#28830, 3 Dec: protocol 145 turns ML-DSA-65 on for mainnet', '#28836: everything else moved to 146, so 145 ships alone', 'mainnet-v1.85.3, 7 Dec: nodes support up to 145', 'Live at the first epoch change with 5/6 of stake on it'], step: 0.62 },
+		{ title: 'What the code said', bullets: ['#28830, 3 Dec: protocol 145 turns ML-DSA-65 on for mainnet', '#28836: everything else moved to 146, so 145 ships alone', 'mainnet-v1.85.3, 7 Dec: nodes support up to 145', LANDED ? 'Live 9 Dec, 00:05 UTC: 25 hours after release' : 'Live at the first epoch change with 5/6 of stake on it'], step: 0.62 },
 		{ y: 2.75, h: 3.95 },
 	);
 }
@@ -129,12 +131,12 @@ d.cover({
 		title: 'Our watch saw it before the release notes',
 		subtitle: 'The Protocol Watch workflow runs once a day and opens a pull request when any network\'s config changes.',
 		note: {
-			explain: 'This is the tool we build today, running on its own since Thursday. Pull request 5 was its first run: mainnet 142 to 144. On the 5th it noticed a new devnet key. On the 7th, at 19:53, it noticed that mainnet and testnet nodes suddenly knew a key called reject_mldsa65_in_legacy_multisig. Nothing was switched on, but a mainnet node only knows that key if it runs software newer than the 1.85.2 release. The mainnet-v1.85.3 release page went up three and a half hours later. On the 8th it saw devnet gain validator_pq_pubkeys, a key no release note mentions yet. Nobody told the bot anything. It read the public GraphQL server, which runs the new software as soon as Mysten deploys it.',
+			explain: 'This is the tool we build today, running on its own since Thursday. Pull request 5 was its first run: mainnet 142 to 144. On the 5th it noticed a new devnet key. On the 7th, at 19:53, it noticed that mainnet and testnet nodes suddenly knew a key called reject_mldsa65_in_legacy_multisig. Nothing was switched on, but a mainnet node only knows that key if it runs software newer than the 1.85.2 release. The mainnet-v1.85.3 release page went up three and a half hours later. On the 8th it saw devnet gain validator_pq_pubkeys, a key no release note mentions yet. Nobody told the bot anything. It read the public GraphQL server, which runs the new software as soon as Mysten deploys it.' + (LANDED ? ' And at 00:06 UTC on 9 December, one minute after mainnet moved to 145, we ran the workflow by hand and it opened 17: mainnet 144 to 145, mldsa65_auth switched on.' : ''),
 			show: `${REPO}/pull/12: the report, and the times in the description.`,
 			ask: 'Why would a node know a key before the release notes are posted?',
 			answer: 'Software is deployed first and announced after. The config is what the software knows; the release page is someone writing it up.',
 			next: 'Part two: how a release actually becomes the rules.',
-			refs: `${REPO}/pull/5 ; ${REPO}/pull/11 ; ${REPO}/pull/12 ; ${REPO}/pull/13 ; ${REL_145}`,
+			refs: `${REPO}/pull/5 ; ${REPO}/pull/11 ; ${REPO}/pull/12 ; ${REPO}/pull/13${LANDED ? ` ; ${REPO}/pull/17` : ''} ; ${REL_145}`,
 		},
 	});
 	d.table(s, [
@@ -143,8 +145,9 @@ d.cover({
 		['#11', '5 Dec, 15:45', 'devnet: new key max_freeze_list_type_reads', 'none'],
 		['#12', '7 Dec, 19:53', 'mainnet nodes know reject_mldsa65_in_legacy_multisig', 'v1.85.3 at 23:21, 3.5 h later'],
 		['#13', '8 Dec, 18:44', 'devnet: validator_pq_pubkeys', 'v1.86.0 at 19:19, silent on it'],
-	], { widths: [1.6, 1.85, 5.35, 2.75], rowH: 0.6, size: 13.5, y: 2.85 });
-	d.bar(s, 'A node only knows a key if it runs software that has it. The config told us first.', 6.15);
+		...(LANDED ? [['#17', '9 Dec, 00:06', 'mainnet 144 → 145: mldsa65_auth switched on', 'mainnet-v1.85.3, 7 Dec']] : []),
+	], { widths: [1.6, 1.85, 5.35, 2.75], rowH: LANDED ? 0.52 : 0.6, size: 13.5, y: 2.85 });
+	d.bar(s, 'A node only knows a key if it runs software that has it. The config told us first.', LANDED ? 6.25 : 6.15);
 }
 
 // 05 How a release becomes the rules
@@ -459,12 +462,12 @@ d.cover({
 		title: 'Protocol Watch',
 		subtitle: `${LIVE.replace('https://', '')} · no server: the page reads Sui GraphQL from your browser.`,
 		note: {
-			explain: 'Protocol Watch is what we built for today. It reads the protocol config of all three networks, shows what each runs and what changed in every upgrade a network actually ran, prices a publish from the live rates, and splits a real transaction\'s cost into the charge and the rest. The same code runs as a CLI, pnpm watch, and as a daily GitHub workflow that opens a pull request when a network changes. Its first run, on 4 December, opened pull request 5: mainnet 142 to 144, with the charge switched on. Since then it opened 11, 12 and 13 on its own, and 12 is the one that saw the mainnet key before the release page.',
-			show: `Walk the page top to bottom. Then open ${REPO}/pull/13: the report the workflow wrote, and merge it live.`,
+			explain: 'Protocol Watch is what we built for today. It reads the protocol config of all three networks, shows what each runs and what changed in every upgrade a network actually ran, prices a publish from the live rates, and splits a real transaction\'s cost into the charge and the rest. The same code runs as a CLI, pnpm watch, and as a daily GitHub workflow that opens a pull request when a network changes. Its first run, on 4 December, opened pull request 5: mainnet 142 to 144, with the charge switched on. Since then it opened 11, 12 and 13 on its own, and 12 is the one that saw the mainnet key before the release page.' + (LANDED ? ' 17 is mainnet going to 145.' : ''),
+			show: `Walk the page top to bottom. Then open ${REPO}/pull/${WATCH_PR}: the report the workflow wrote, and merge it live.`,
 			ask: 'GraphQL has no config for mainnet version 143. Why?',
 			answer: 'Mainnet never ran 143: it went from 142 to 144. GraphQL serves the versions a network actually ran.',
 			next: 'Your turn.',
-			refs: `${LIVE} ; ${REPO} ; ${REPO}/pull/5 ; ${REPO}/pull/13`,
+			refs: `${LIVE} ; ${REPO} ; ${REPO}/pull/5 ; ${REPO}/pull/${WATCH_PR}`,
 		},
 	});
 	image(s, 'shot-upgrades.png', 0.89, 2.72, 7.5, 4.14);
@@ -565,7 +568,7 @@ The latest protocol upgrades and what they mean for your code, told as the week 
 - Open ${LIVE}. The three cards should read mainnet ${LANDED ? '145' : '144 (or 145 if it moved since)'}, testnet 144 (or 146 if it moved since), devnet 146. If a network moved, section 02 shows the new step: say so, it proves the point of the class.
 - Run \`pnpm verify\` from the repo on the morning of class. Every line should end in PASS. A protocol version line fails if a network moved since the deck was built; that is news, not a bug.
 - Open the release pages for slide 2: ${REL_145} and ${REL_146}.
-- Open ${REPO}/pull/12 and ${REPO}/pull/13 for slide 4. Merge 13 live on slide 17 (close 11 and 12 as superseded).
+- Open ${REPO}/pull/12 and ${REPO}/pull/${WATCH_PR} for slide 4. Merge ${WATCH_PR} live on slide 17 (close the older watch pull requests as superseded). If the workflow opened a newer one overnight, merge that instead.
 - Have the checker ready on testnet with the four example runs (they are buttons under the digest field).
 - Students need a laptop with Node 22+, pnpm and the Sui CLI on testnet, and 3 testnet SUI from faucet.sui.io only for the optional publish in the hands-on.
 

@@ -4,10 +4,10 @@ The latest protocol upgrades and what they mean for your code, told as the week 
 
 ## Before class
 
-- Open https://day2-protocol-watch.vercel.app. The three cards should read mainnet 144 (or 145 if it moved since), testnet 144 (or 146 if it moved since), devnet 146. If a network moved, section 02 shows the new step: say so, it proves the point of the class.
+- Open https://day2-protocol-watch.vercel.app. The three cards should read mainnet 145, testnet 144 (or 146 if it moved since), devnet 146. If a network moved, section 02 shows the new step: say so, it proves the point of the class.
 - Run `pnpm verify` from the repo on the morning of class. Every line should end in PASS. A protocol version line fails if a network moved since the deck was built; that is news, not a bug.
 - Open the release pages for slide 2: https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.3 and https://github.com/MystenLabs/sui/releases/tag/testnet-v1.86.0.
-- Open https://github.com/Nuel-osas/day2-protocol-watch/pull/12 and https://github.com/Nuel-osas/day2-protocol-watch/pull/13 for slide 4. Merge 13 live on slide 17 (close 11 and 12 as superseded).
+- Open https://github.com/Nuel-osas/day2-protocol-watch/pull/12 and https://github.com/Nuel-osas/day2-protocol-watch/pull/17 for slide 4. Merge 17 live on slide 17 (close the older watch pull requests as superseded). If the workflow opened a newer one overnight, merge that instead.
 - Have the checker ready on testnet with the four example runs (they are buttons under the digest field).
 - Students need a laptop with Node 22+, pnpm and the Sui CLI on testnet, and 3 testnet SUI from faucet.sui.io only for the optional publish in the hands-on.
 
@@ -46,7 +46,7 @@ EXPLAIN
 Today is an upgrade briefing, told as the week we just had. On 3 December the headlines said post-quantum accounts reach Sui mainnet in the first quarter of 2027. The same evening the code to switch them on in protocol 145 was merged. On the 4th mainnet started charging at least 1 SUI for every publish. On the 7th a mainnet release carrying 145 went out, and on the 8th a testnet release carrying 146, with freeze lists and coin regulation. The tool we build today saw part of it before the release notes did. We go through each change, what it means for code you have already written, and the habit that keeps you ahead of the next one.
 
 SHOW / DO
-Open https://day2-protocol-watch.vercel.app on the projector. Point at the three cards: mainnet 144, testnet 144, devnet 146.
+Open https://day2-protocol-watch.vercel.app on the projector. Point at the three cards: mainnet 145 since this morning, testnet 144, devnet 146.
 
 ASK THE ROOM
 Who read this week that post-quantum Sui is coming in 2027?
@@ -60,7 +60,7 @@ The week, day by day.
 REFERENCES
 https://day2-protocol-watch.vercel.app ; https://github.com/Nuel-osas/day2-protocol-watch
 
-## 02. Six days on Sui
+## 02. Seven days on Sui
 
 EXPLAIN
 Read it left to right. 3 December, 11:14 New York time: Crypto Briefing reports Sui's roadmap, post-quantum accounts on mainnet targeted for the first quarter of 2027. That evening, 19:57 UTC, pull request 28830 is merged into Sui: "Enable ML-DSA-65 account signatures on mainnet in protocol version 145." 4 December, 00:05: mainnet jumps from 142 to 144 and every publish now pays at least 1 SUI. 7 December: devnet is wiped and restarted on 146 at 19:14. At 23:21 the mainnet-v1.85.3 release goes up: protocol 145, which does one thing, switch on ML-DSA-65 for mainnet. 8 December, 19:19: testnet-v1.86.0, protocol 146, with the freeze list, coin regulation and a new charge we will come back to.
@@ -103,7 +103,7 @@ https://cryptobriefing.com/sui-quantum-safe-post-quantum-signatures/ ; https://w
 ## 04. Our watch saw it before the release notes
 
 EXPLAIN
-This is the tool we build today, running on its own since Thursday. Pull request 5 was its first run: mainnet 142 to 144. On the 5th it noticed a new devnet key. On the 7th, at 19:53, it noticed that mainnet and testnet nodes suddenly knew a key called reject_mldsa65_in_legacy_multisig. Nothing was switched on, but a mainnet node only knows that key if it runs software newer than the 1.85.2 release. The mainnet-v1.85.3 release page went up three and a half hours later. On the 8th it saw devnet gain validator_pq_pubkeys, a key no release note mentions yet. Nobody told the bot anything. It read the public GraphQL server, which runs the new software as soon as Mysten deploys it.
+This is the tool we build today, running on its own since Thursday. Pull request 5 was its first run: mainnet 142 to 144. On the 5th it noticed a new devnet key. On the 7th, at 19:53, it noticed that mainnet and testnet nodes suddenly knew a key called reject_mldsa65_in_legacy_multisig. Nothing was switched on, but a mainnet node only knows that key if it runs software newer than the 1.85.2 release. The mainnet-v1.85.3 release page went up three and a half hours later. On the 8th it saw devnet gain validator_pq_pubkeys, a key no release note mentions yet. Nobody told the bot anything. It read the public GraphQL server, which runs the new software as soon as Mysten deploys it. And at 00:06 UTC on 9 December, one minute after mainnet moved to 145, we ran the workflow by hand and it opened 17: mainnet 144 to 145, mldsa65_auth switched on.
 
 SHOW / DO
 https://github.com/Nuel-osas/day2-protocol-watch/pull/12: the report, and the times in the description.
@@ -118,7 +118,7 @@ TRANSITION
 Part two: how a release actually becomes the rules.
 
 REFERENCES
-https://github.com/Nuel-osas/day2-protocol-watch/pull/5 ; https://github.com/Nuel-osas/day2-protocol-watch/pull/11 ; https://github.com/Nuel-osas/day2-protocol-watch/pull/12 ; https://github.com/Nuel-osas/day2-protocol-watch/pull/13 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.3
+https://github.com/Nuel-osas/day2-protocol-watch/pull/5 ; https://github.com/Nuel-osas/day2-protocol-watch/pull/11 ; https://github.com/Nuel-osas/day2-protocol-watch/pull/12 ; https://github.com/Nuel-osas/day2-protocol-watch/pull/13 ; https://github.com/Nuel-osas/day2-protocol-watch/pull/17 ; https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.3
 
 ## 05. How a release becomes the rules
 
@@ -132,7 +132,7 @@ ASK THE ROOM
 mainnet-v1.85.3 shipped on Monday night. When is post-quantum live on mainnet?
 
 EXPECTED ANSWER
-At the first epoch change after five sixths of stake runs it. Read protocolConfigs to know the day.
+Already: epoch 1336, 00:05 UTC on 9 December. The config says protocol 145 and mldsa65_auth true.
 
 TRANSITION
 The last month on each network.
@@ -143,7 +143,7 @@ https://github.com/MystenLabs/sui/pull/28830 ; https://github.com/MystenLabs/sui
 ## 06. The last month on each network
 
 EXPLAIN
-Testnet went to 142 on 11 November and 144 on 26 November. Mainnet went to 142 on 20 November and 144 on 4 December, skipping 143. Mainnet has 145 released and is waiting for validators. Testnet has 146 released since yesterday; it will skip 145. Devnet was wiped on 7 December and restarted on 146, so it has no older history. The pattern: what testnet runs today usually reaches mainnet in one to two weeks. That is your window to test.
+Testnet went to 142 on 11 November and 144 on 26 November. Mainnet went to 142 on 20 November and 144 on 4 December, skipping 143. Mainnet moved to 145 this morning, 9 December, at 00:05 UTC: post-quantum accounts are live on mainnet. Testnet has 146 released since yesterday; it will skip 145. Devnet was wiped on 7 December and restarted on 146, so it has no older history. The pattern: what testnet runs today usually reaches mainnet in one to two weeks. That is your window to test.
 
 SHOW / DO
 Protocol Watch, section 01: the three cards, then section 02 with the testnet tab.
@@ -303,7 +303,7 @@ https://github.com/MystenLabs/sui/releases/tag/testnet-v1.86.0 ; https://github.
 ## 14. What each network runs
 
 EXPLAIN
-The publish charge, deferred double spends and staggered submission are on everywhere. Post-quantum ML-DSA-65 accounts, the Day 1 class, are on testnet and devnet, and in 145 for mainnet. Testnet also has Ristretto255 operations and Bulletproofs, for confidential amounts. The freeze list and coin regulation are on devnet and come to testnet with 146. Devnet keeps what is furthest out: transactions that expire and VDFs. "Not in this version" means the network's software does not even know the flag yet.
+The publish charge, deferred double spends and staggered submission are on everywhere. Post-quantum ML-DSA-65 accounts, the Day 1 class, are now on mainnet too, since this morning. Testnet also has Ristretto255 operations and Bulletproofs, for confidential amounts. The freeze list and coin regulation are on devnet and come to testnet with 146. Devnet keeps what is furthest out: transactions that expire and VDFs. "Not in this version" means the network's software does not even know the flag yet.
 
 SHOW / DO
 https://day2-protocol-watch.vercel.app#networks: the feature table. Then section 04, everything that differs.
@@ -363,10 +363,10 @@ https://github.com/Nuel-osas/day2-protocol-watch#gotchas
 ## 17. Protocol Watch
 
 EXPLAIN
-Protocol Watch is what we built for today. It reads the protocol config of all three networks, shows what each runs and what changed in every upgrade a network actually ran, prices a publish from the live rates, and splits a real transaction's cost into the charge and the rest. The same code runs as a CLI, pnpm watch, and as a daily GitHub workflow that opens a pull request when a network changes. Its first run, on 4 December, opened pull request 5: mainnet 142 to 144, with the charge switched on. Since then it opened 11, 12 and 13 on its own, and 12 is the one that saw the mainnet key before the release page.
+Protocol Watch is what we built for today. It reads the protocol config of all three networks, shows what each runs and what changed in every upgrade a network actually ran, prices a publish from the live rates, and splits a real transaction's cost into the charge and the rest. The same code runs as a CLI, pnpm watch, and as a daily GitHub workflow that opens a pull request when a network changes. Its first run, on 4 December, opened pull request 5: mainnet 142 to 144, with the charge switched on. Since then it opened 11, 12 and 13 on its own, and 12 is the one that saw the mainnet key before the release page. 17 is mainnet going to 145.
 
 SHOW / DO
-Walk the page top to bottom. Then open https://github.com/Nuel-osas/day2-protocol-watch/pull/13: the report the workflow wrote, and merge it live.
+Walk the page top to bottom. Then open https://github.com/Nuel-osas/day2-protocol-watch/pull/17: the report the workflow wrote, and merge it live.
 
 ASK THE ROOM
 GraphQL has no config for mainnet version 143. Why?
@@ -378,7 +378,7 @@ TRANSITION
 Your turn.
 
 REFERENCES
-https://day2-protocol-watch.vercel.app ; https://github.com/Nuel-osas/day2-protocol-watch ; https://github.com/Nuel-osas/day2-protocol-watch/pull/5 ; https://github.com/Nuel-osas/day2-protocol-watch/pull/13
+https://day2-protocol-watch.vercel.app ; https://github.com/Nuel-osas/day2-protocol-watch ; https://github.com/Nuel-osas/day2-protocol-watch/pull/5 ; https://github.com/Nuel-osas/day2-protocol-watch/pull/17
 
 ## 18. Run it on your own code
 
@@ -403,7 +403,7 @@ https://github.com/Nuel-osas/day2-protocol-watch#run-it
 ## 19. Two questions you will get
 
 EXPLAIN
-Question one: "Is post-quantum live on Sui mainnet now?" Released, not live. mainnet-v1.85.3 carries protocol 145, and it switches on at the first epoch change after five sixths of stake runs it. When it does, it is opt-in: nothing changes for an account until it adds an ML-DSA-65 key. One catch: from 145 a legacy-format multisig with an ML-DSA-65 member is refused. The current format, which the TypeScript SDK writes, works at the same address. Question two: "Does any of this break my app?" Three things might. A hard-coded publish budget below the charge, which starts at 1 SUI. An admin script that freezes addresses, once 146 adds 0.25 SUI per mutable freeze-list input. And a parallel sender reusing one gas coin, which now gets OwnedObjectConflict.
+Question one: "Is post-quantum live on Sui mainnet now?" Yes, since epoch 1336, 00:05 UTC on 9 December: protocol 145, mldsa65_auth true. It is opt-in. Nothing changes for an account until it adds an ML-DSA-65 key, and the Day 1 Q-Wallet flow, add the key as an alias and retire the old one, is how you move without changing your address. One catch: from 145 a legacy-format multisig with an ML-DSA-65 member is refused. The current format, which the TypeScript SDK writes, works at the same address. Question two: "Does any of this break my app?" Three things might. A hard-coded publish budget below the charge, which starts at 1 SUI. An admin script that freezes addresses, once 146 adds 0.25 SUI per mutable freeze-list input. And a parallel sender reusing one gas coin, which now gets OwnedObjectConflict.
 
 SHOW / DO
 Ask the room the first question before you show the answers. Let someone check protocolConfigs live.
