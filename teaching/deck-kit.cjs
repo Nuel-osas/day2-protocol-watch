@@ -196,13 +196,13 @@ function createDeck({ title, subject, footerLeft, footerRight, total, glow }) {
 		return ry;
 	}
 
-	// Numbered white cards, 3 across.
-	function grid(s, items, { y = 2.55, h = 2.02, cols = 3, gapY = 0.21, bodySize = 14 } = {}) {
+	// Numbered white cards, 3 across. start: the first card's number, to continue a list.
+	function grid(s, items, { y = 2.55, h = 2.02, cols = 3, gapY = 0.21, bodySize = 14, start = 1 } = {}) {
 		const gap = 0.2, w = (CW - gap * (cols - 1)) / cols;
 		items.forEach((it, i) => {
 			const x = M + (i % cols) * (w + gap), cy = y + Math.floor(i / cols) * (h + gapY), dark = s.dark;
 			card(s, x, cy, w, h, dark ? C.dcard : C.white, dark ? C.dline : C.line);
-			mono(s, String(i + 1).padStart(2, '0'), x + 0.23, cy + 0.27, 0.4, 0.22, 11, dark ? C.peri : C.blue);
+			mono(s, String(start + i).padStart(2, '0'), x + 0.23, cy + 0.27, 0.4, 0.22, 11, dark ? C.peri : C.blue);
 			text(s, it.title, x + 0.62, cy + 0.19, w - 0.85, 0.41, 17.5, dark ? C.near : C.ink);
 			text(s, it.body, x + 0.23, cy + 0.68, w - 0.46, h - 0.82, bodySize, dark ? C.dim : C.muted, { lineSpacingMultiple: 1.05 });
 		});
